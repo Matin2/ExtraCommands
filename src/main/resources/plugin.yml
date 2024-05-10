@@ -10,6 +10,7 @@ softdepend:
   - Oraxen
   - MythicMobs
   - ExecutableItems
+  - SCore
 permissions:
   extracommands.*:
     description: "Permission to use all of the plugin's commands."
