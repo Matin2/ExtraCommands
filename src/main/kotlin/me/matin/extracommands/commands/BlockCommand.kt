@@ -22,6 +22,7 @@ object BlockCommand {
         val finalList = ArrayList<String>()
         if (DependencyManager.isPluginInstalled("Oraxen"))
             OraxenBlocks.getBlockIDs().filterNotNull().forEach { finalList.add(it.lowercase()) }
+        if (finalList.isEmpty()) finalList.add("id")
         return finalList.toTypedArray()
     }
 

@@ -34,15 +34,15 @@ object DropCommand {
         val finalList = ArrayList<String>()
         if (DependencyManager.isPluginInstalled("Oraxen"))
             OraxenItems.getNames().filterNotNull().forEach { finalList.add(it.lowercase()) }
+        if (finalList.isEmpty()) finalList.add("id")
         return finalList.toTypedArray()
     }
 
     private val executableItems: Array<String> get() {
         val finalList = ArrayList<String>()
         if (DependencyManager.isPluginInstalled("ExecutableItems"))
-            ExecutableItemsAPI.getExecutableItemsManager().executableItemIdsList.filterNotNull().forEach {
-                finalList.add(it.lowercase())
-            }
+            ExecutableItemsAPI.getExecutableItemsManager().executableItemIdsList.filterNotNull().forEach { finalList.add(it.lowercase()) }
+        if (finalList.isEmpty()) finalList.add("id")
         return finalList.toTypedArray()
     }
 
@@ -51,6 +51,7 @@ object DropCommand {
         if (DependencyManager.isPluginInstalled("MythicMobs")) MythicBukkit.inst().use { inst ->
             inst.itemManager.itemNames.filterNotNull().forEach { finalList.add(it.lowercase()) }
         }
+        if (finalList.isEmpty()) finalList.add("id")
         return finalList.toTypedArray()
     }
 
@@ -62,7 +63,7 @@ object DropCommand {
             WorldArgument("world"),
         )
         .withOptionalArguments(
-            MultiLiteralArgument("face", "north", "south", "east", "west", "up", "down"),
+            MultiLiteralArgument("face", "north", "south", "east", "west", "up", "down", "none"),
             NBTCompoundArgument<NBTContainer>("nbt")
         )
         .executes(CommandExecutor { _, args ->
@@ -78,7 +79,7 @@ object DropCommand {
             WorldArgument("world"),
         )
         .withOptionalArguments(
-            MultiLiteralArgument("face", "north", "south", "east", "west", "up", "down"),
+            MultiLiteralArgument("face", "north", "south", "east", "west", "up", "down", "none"),
             NBTCompoundArgument<NBTContainer>("nbt")
         )
         .executes(CommandExecutor { _, args ->
@@ -94,14 +95,15 @@ object DropCommand {
             WorldArgument("world"),
         )
         .withOptionalArguments(
-            PlayerArgument("owner"),
-            IntegerArgument("usage"),
-            MultiLiteralArgument("face", "north", "south", "east", "west", "up", "down"),
-            NBTCompoundArgument<NBTContainer>("nbt")
+            MultiLiteralArgument("face", "north", "south", "east", "west", "up", "down", "none"),
+            NBTCompoundArgument<NBTContainer>("nbt"),
+            IntegerArgument("usage", -1),
+            PlayerArgument("owner")
         )
         .executes(CommandExecutor { _, args ->
             val owner = args.getOptional("owner") as Optional<Player>
-            val usage = args.getOptional("usage") as Optional<Int>
+            var usage = args.getOptional("usage") as Optional<Int>
+            if (usage.get() == -1) usage = Optional.empty()
             val item = ItemSearchManager.getExecutableItem(args["id"] as String, args["amount"] as Int, owner, usage)
             commandExecute(item, args)
         })
@@ -114,7 +116,7 @@ object DropCommand {
             WorldArgument("world"),
         )
         .withOptionalArguments(
-            MultiLiteralArgument("face", "north", "south", "east", "west", "up", "down"),
+            MultiLiteralArgument("face", "north", "south", "east", "west", "up", "down", "none"),
             NBTCompoundArgument<NBTContainer>("nbt")
         )
         .executes(CommandExecutor { _, args ->
@@ -131,7 +133,7 @@ object DropCommand {
         val location  = args["location"] as Location
         val world = args["world"] as World
         location.world = world
-        val face = when (args.getOrDefault("face", "self") as String) {
+        val face = when (args.getOrDefault("face", "none") as String) {
             "north" -> BlockFace.NORTH
             "south" -> BlockFace.SOUTH
             "east" -> BlockFace.EAST
@@ -144,10 +146,18 @@ object DropCommand {
         else ItemManager.drop(newItem, location, face)
     }
 
+    private val subCommands: Array<CommandAPICommand> get() {
+        val list = arrayListOf(vanillaCommand)
+        if (DependencyManager.isPluginInstalled("Oraxen")) list.add(oraxenCommand)
+        if (DependencyManager.isPluginInstalled("ExecutableItems")) list.add(executableItemsCommand)
+        if (DependencyManager.isPluginInstalled("MythicMobs")) list.add(mythicMobsCommand)
+        return list.toTypedArray()
+    }
+
     @JvmStatic
     val command: CommandAPICommand = CommandAPICommand("dropitem")
         .withAliases("drop")
         .withFullDescription("Drop item(s) at a location with some extra features.")
         .withPermission("me.matin.extracommands.drop")
-        .withSubcommands(vanillaCommand, oraxenCommand, executableItemsCommand, mythicMobsCommand)
+        .withSubcommands(*subCommands)
 }
