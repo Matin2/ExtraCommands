@@ -9,8 +9,8 @@ import me.matin.core.libs.commandapi.executors.CommandArguments
 import me.matin.core.libs.commandapi.executors.CommandExecutor
 import me.matin.core.libs.nbtapi.NBT
 import me.matin.core.libs.nbtapi.NBTContainer
-import me.matin.core.managers.DependencyManager
 import me.matin.core.managers.item.ItemManager
+import me.matin.extracommands.ExtraCommands
 import me.matin.extracommands.managers.ItemSearchManager
 import org.bukkit.Location
 import org.bukkit.Material
@@ -32,15 +32,14 @@ object DropCommand {
 
     private val oraxenItems: Array<String> get() {
         val finalList = ArrayList<String>()
-        if (DependencyManager.isPluginInstalled("Oraxen"))
-            OraxenItems.getNames().filterNotNull().forEach { finalList.add(it.lowercase()) }
+        if (ExtraCommands.oraxen) OraxenItems.getNames().filterNotNull().forEach { finalList.add(it.lowercase()) }
         if (finalList.isEmpty()) finalList.add("id")
         return finalList.toTypedArray()
     }
 
     private val executableItems: Array<String> get() {
         val finalList = ArrayList<String>()
-        if (DependencyManager.isPluginInstalled("ExecutableItems"))
+        if (ExtraCommands.executableItems)
             ExecutableItemsAPI.getExecutableItemsManager().executableItemIdsList.filterNotNull().forEach { finalList.add(it.lowercase()) }
         if (finalList.isEmpty()) finalList.add("id")
         return finalList.toTypedArray()
@@ -48,7 +47,7 @@ object DropCommand {
 
     private val mythicItems: Array<String> get() {
         val finalList = ArrayList<String>()
-        if (DependencyManager.isPluginInstalled("MythicMobs")) MythicBukkit.inst().use { inst ->
+        if (ExtraCommands.mythicMobs) MythicBukkit.inst().use { inst ->
             inst.itemManager.itemNames.filterNotNull().forEach { finalList.add(it.lowercase()) }
         }
         if (finalList.isEmpty()) finalList.add("id")
@@ -148,9 +147,9 @@ object DropCommand {
 
     private val subCommands: Array<CommandAPICommand> get() {
         val list = arrayListOf(vanillaCommand)
-        if (DependencyManager.isPluginInstalled("Oraxen")) list.add(oraxenCommand)
-        if (DependencyManager.isPluginInstalled("ExecutableItems")) list.add(executableItemsCommand)
-        if (DependencyManager.isPluginInstalled("MythicMobs")) list.add(mythicMobsCommand)
+        if (ExtraCommands.oraxen) list.add(oraxenCommand)
+        if (ExtraCommands.executableItems) list.add(executableItemsCommand)
+        if (ExtraCommands.mythicMobs) list.add(mythicMobsCommand)
         return list.toTypedArray()
     }
 

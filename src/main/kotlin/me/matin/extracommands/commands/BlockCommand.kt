@@ -4,7 +4,7 @@ import io.th0rgal.oraxen.api.OraxenBlocks
 import me.matin.core.libs.commandapi.CommandAPICommand
 import me.matin.core.libs.commandapi.arguments.*
 import me.matin.core.libs.commandapi.executors.CommandExecutor
-import me.matin.core.managers.DependencyManager
+import me.matin.extracommands.ExtraCommands
 import me.matin.extracommands.managers.block.BlockManager
 import org.bukkit.Location
 import org.bukkit.Material
@@ -20,8 +20,7 @@ object BlockCommand {
 
     private val oraxenBlocks: Array<String> get() {
         val finalList = ArrayList<String>()
-        if (DependencyManager.isPluginInstalled("Oraxen"))
-            OraxenBlocks.getBlockIDs().filterNotNull().forEach { finalList.add(it.lowercase()) }
+        if (ExtraCommands.oraxen) OraxenBlocks.getBlockIDs().filterNotNull().forEach { finalList.add(it.lowercase()) }
         if (finalList.isEmpty()) finalList.add("id")
         return finalList.toTypedArray()
     }
@@ -56,7 +55,7 @@ object BlockCommand {
 
     private val subCommands: Array<CommandAPICommand> get() {
         val list = arrayListOf(vanillaCommand)
-        if (DependencyManager.isPluginInstalled("Oraxen")) list.add(oraxenCommand)
+        if (ExtraCommands.oraxen) list.add(oraxenCommand)
         return list.toTypedArray()
     }
 
