@@ -3,8 +3,6 @@ package me.matin.extracommands.managers.block
 import io.th0rgal.oraxen.api.OraxenBlocks
 import io.th0rgal.oraxen.mechanics.provided.gameplay.custom_block.noteblock.NoteBlockMechanic
 import io.th0rgal.oraxen.mechanics.provided.gameplay.custom_block.noteblock.directional.DirectionalBlock
-import me.matin.extracommands.enums.Direction
-import me.matin.extracommands.enums.DirectionType
 import org.bukkit.Axis
 import org.bukkit.Location
 import org.bukkit.block.Block
@@ -15,8 +13,20 @@ import org.bukkit.block.data.Orientable
 
 object DirectionalBlockUtils {
 
+    private enum class Direction {
+        X,
+        Y,
+        Z,
+        NORTH,
+        SOUTH,
+        EAST,
+        WEST,
+        UP,
+        DOWN
+    }
+
     @JvmStatic
-    val Block.direction: Direction? get() {
+    private val Block.direction: Direction? get() {
         if (OraxenBlocks.isOraxenNoteBlock(this)) {
             val block = OraxenBlocks.getNoteBlockMechanic(this)!!
             if (!block.isDirectional) return null
@@ -68,6 +78,11 @@ object DirectionalBlockUtils {
             }
             else -> null
         }
+    }
+
+    private enum class DirectionType {
+        ORIENTABLE,
+        DIRECTIONAL,
     }
 
     private infix fun Block.isDirectional(type: DirectionType): Boolean {
