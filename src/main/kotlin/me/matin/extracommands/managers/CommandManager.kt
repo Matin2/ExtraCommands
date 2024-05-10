@@ -1,10 +1,12 @@
 package me.matin.extracommands.managers
 
 import me.matin.core.libs.commandapi.CommandAPICommand
+import me.matin.extracommands.ExtraCommands
 import me.matin.extracommands.commands.AnimationCommand
 import me.matin.extracommands.commands.BlockCommand
 import me.matin.extracommands.commands.DropCommand
 import me.matin.extracommands.commands.ModifyCommand
+import org.bukkit.plugin.java.JavaPlugin
 
 object CommandManager {
 
@@ -20,8 +22,8 @@ object CommandManager {
         .withSubcommands(*commands.toTypedArray())
 
     @JvmStatic
-    fun registerAll() {
+    fun registerAll(plugin: JavaPlugin) {
         commands.add(mainCommand)
-        commands.forEach { it.register("extracommands") }
+        commands.forEach { it.register(plugin) }
     }
 }
