@@ -9,6 +9,9 @@ version = "1.0"
 repositories {
     mavenCentral()
     gradlePluginPortal()
+    flatDir {
+        dirs("libs")
+    }
     maven("https://repo.papermc.io/repository/maven-public/")
     maven("https://repo.oraxen.com/snapshots/")
     maven("https://mvn.lumine.io/repository/maven-public/")
@@ -16,11 +19,11 @@ repositories {
 }
 
 dependencies {
-    compileOnly(fileTree("libs"))
     paperweight.paperDevBundle("1.20.6-R0.1-SNAPSHOT")
-    compileOnly("com.github.Matin2:MCore:1.2.7")
+    compileOnly("com.github.Matin2:MCore:a9b0870a88")
     compileOnly("io.th0rgal:oraxen:2.0-SNAPSHOT")
     compileOnly("io.lumine:Mythic-Dist:5.4.0-SNAPSHOT")
+    compileOnly("com.ssomar.score:SCore:4.24.5.5")
 }
 
 tasks.register<Copy>("renameJar") {
