@@ -1,7 +1,6 @@
 package me.matin.extracommands.managers
 
 import me.matin.core.libs.commandapi.CommandAPICommand
-import me.matin.extracommands.ExtraCommands
 import me.matin.extracommands.commands.AnimationCommand
 import me.matin.extracommands.commands.BlockCommand
 import me.matin.extracommands.commands.DropCommand
@@ -23,7 +22,9 @@ object CommandManager {
 
     @JvmStatic
     fun registerAll(plugin: JavaPlugin) {
+        plugin.logger.info("Registering commands...")
         commands.add(mainCommand)
         commands.forEach { it.register(plugin) }
+        plugin.logger.info("Commands got registered.")
     }
 }
