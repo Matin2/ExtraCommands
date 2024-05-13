@@ -3,7 +3,6 @@ package me.matin.extracommands.managers
 import com.ssomar.score.api.executableitems.ExecutableItemsAPI
 import io.lumine.mythic.bukkit.MythicBukkit
 import io.th0rgal.oraxen.api.OraxenItems
-import me.matin.extracommands.ExtraCommands
 import org.bukkit.Material
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
@@ -20,7 +19,7 @@ object ItemSearchManager {
 
     @JvmStatic
     fun getOraxenItem(id: String, amount: Int = 1): ItemStack {
-        if (!ExtraCommands.oraxen || !OraxenItems.exists(id)) return ItemStack(Material.AIR)
+        if (!DependencyManager.oraxen || !OraxenItems.exists(id)) return ItemStack(Material.AIR)
         val item = OraxenItems.getItemById(id)?.build() ?: ItemStack(Material.AIR)
         item.amount = amount
         return item
@@ -28,7 +27,7 @@ object ItemSearchManager {
 
     @JvmStatic
     fun getExecutableItem(id: String, amount: Int = 1, player: Optional<Player> = Optional.empty(), usage: Optional<Int> = Optional.empty()): ItemStack {
-        if (!ExtraCommands.executableItems || !ExecutableItemsAPI.getExecutableItemsManager().isValidID(id)) return ItemStack(Material.AIR)
+        if (!DependencyManager.executableItems || !ExecutableItemsAPI.getExecutableItemsManager().isValidID(id)) return ItemStack(Material.AIR)
         val executableItem = ExecutableItemsAPI.getExecutableItemsManager().getExecutableItem(id)
         if (!executableItem.isPresent) return ItemStack(Material.AIR)
         return executableItem.get().buildItem(amount, usage, player)
@@ -36,7 +35,7 @@ object ItemSearchManager {
 
     @JvmStatic
     fun getMythicItem(id: String, amount: Int = 1): ItemStack {
-        if (!ExtraCommands.mythicMobs) return ItemStack(Material.AIR)
+        if (!DependencyManager.mythicMobs) return ItemStack(Material.AIR)
         val item: ItemStack
         MythicBukkit.inst().use { inst ->
             if (!inst.itemManager.itemNames.contains(id)) return ItemStack(Material.AIR)
