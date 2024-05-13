@@ -1,6 +1,6 @@
 plugins {
     kotlin("jvm") version "1.9.24"
-    id("io.papermc.paperweight.userdev") version "1.7.0"
+    id("io.papermc.paperweight.userdev") version "1.7.1"
 }
 
 group = "com.github.Matin2"
@@ -20,7 +20,7 @@ repositories {
 
 dependencies {
     paperweight.paperDevBundle("1.20.6-R0.1-SNAPSHOT")
-    compileOnly("com.github.Matin2:MCore:a9b0870a88")
+    compileOnly("com.github.Matin2:MCore:758ec7dbac")
     compileOnly("io.th0rgal:oraxen:2.0-SNAPSHOT")
     compileOnly("io.lumine:Mythic-Dist:5.4.0-SNAPSHOT")
     compileOnly("com.ssomar.score:SCore:4.24.5.5")

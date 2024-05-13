@@ -1,12 +1,15 @@
 package me.matin.extracommands.commands
 
 import me.matin.core.libs.commandapi.CommandAPICommand
+import me.matin.core.libs.commandapi.arguments.IntegerArgument
 import me.matin.core.libs.commandapi.arguments.MultiLiteralArgument
 import me.matin.core.libs.commandapi.arguments.PlayerArgument
 import me.matin.core.libs.commandapi.executors.CommandExecutor
-import me.matin.core.managers.AnimationManager
+import me.matin.core.managers.ProtocolManager
 import org.bukkit.entity.Player
+import java.util.Optional
 
+@Suppress("UNCHECKED_CAST")
 object AnimationCommand {
 
     private val swingHandCommand: CommandAPICommand = CommandAPICommand("swinghand")
@@ -15,12 +18,21 @@ object AnimationCommand {
         .executes(CommandExecutor { _, args ->
             val player = args["player"] as Player
             val hand = (args["hand"] as String).lowercase() == "mainhand"
-            AnimationManager.swingHand(player, hand)
+            ProtocolManager.swingHand(player, hand)
+        })
+
+    private val totemCommand: CommandAPICommand = CommandAPICommand("showtotem")
+        .withArguments(PlayerArgument("player"))
+        .withOptionalArguments(IntegerArgument("model", 1))
+        .executes(CommandExecutor { _, args ->
+            val player = args["player"] as Player
+            val model = args.getOptional("model") as Optional<Int>
+            ProtocolManager.showTotem(player, model)
         })
 
     @JvmStatic
     val command: CommandAPICommand = CommandAPICommand("animation")
         .withFullDescription("Play certain animations for someone.")
         .withPermission("me.matin.extracommands.animation")
-        .withSubcommands(swingHandCommand)
+        .withSubcommands(swingHandCommand, totemCommand)
 }
