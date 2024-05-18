@@ -5,7 +5,7 @@ import me.matin.core.libs.commandapi.arguments.IntegerArgument
 import me.matin.core.libs.commandapi.arguments.MultiLiteralArgument
 import me.matin.core.libs.commandapi.arguments.PlayerArgument
 import me.matin.core.libs.commandapi.executors.CommandExecutor
-import me.matin.core.managers.ProtocolManager
+import me.matin.core.managers.packet.PacketManager
 import org.bukkit.entity.Player
 import java.util.Optional
 
@@ -18,7 +18,7 @@ object AnimationCommand {
         .executes(CommandExecutor { _, args ->
             val player = args["player"] as Player
             val hand = (args["hand"] as String).lowercase() == "mainhand"
-            ProtocolManager.swingHand(player, hand)
+            PacketManager.swingHand(player, hand)
         })
 
     private val totemCommand: CommandAPICommand = CommandAPICommand("showtotem")
@@ -27,7 +27,7 @@ object AnimationCommand {
         .executes(CommandExecutor { _, args ->
             val player = args["player"] as Player
             val model = args.getOptional("model") as Optional<Int>
-            ProtocolManager.showTotem(player, model)
+            PacketManager.showTotem(player, model)
         })
 
     @JvmStatic
