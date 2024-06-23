@@ -10,26 +10,17 @@ import org.bukkit.entity.Player
 
 object ModifyCommand {
 
-    private val slotsSuggestions: Array<String> get() {
-        val finalList = ArrayList<String>()
-        finalList.add("mainhand")
-        finalList.add("offhand")
-        finalList.add("helmet")
-        finalList.add("chestplate")
-        finalList.add("leggings")
-        finalList.add("boots")
-        return finalList.toTypedArray()
-    }
+    private fun getSlotsSuggestions(): Array<String> = arrayOf("mainhand", "offhand", "helmet", "chestplate", "leggings", "boots")
 
     @JvmStatic
-    val command: CommandAPICommand = CommandAPICommand("modifyitem")
+    fun command(): CommandAPICommand = CommandAPICommand("modifyitem")
         .withAliases("modify")
         .withFullDescription("Modify durability/amount of an item in a player's inventory.")
         .withPermission("me.matin.extracommands.modify")
         .withArguments(
             MultiLiteralArgument("type", "amount", "durability"),
             PlayerArgument("player"),
-            TextArgument("slots").replaceSuggestions(ArgumentSuggestions.strings { slotsSuggestions }),
+            TextArgument("slots").replaceSuggestions(ArgumentSuggestions.strings { getSlotsSuggestions() }),
             MultiLiteralArgument("modification", "set", "add", "take"),
             IntegerArgument("amount", 1),
         )

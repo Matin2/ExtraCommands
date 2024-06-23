@@ -20,16 +20,15 @@ object ItemSearchManager {
     @JvmStatic
     fun getOraxenItem(id: String, amount: Int = 1): ItemStack {
         if (!DependencyManager.oraxen || !OraxenItems.exists(id)) return ItemStack(Material.AIR)
-        val item = OraxenItems.getItemById(id)?.build() ?: ItemStack(Material.AIR)
-        item.amount = amount
+        val item = OraxenItems.getItemById(id)?.build()?.apply { setAmount(amount) } ?: ItemStack(Material.AIR)
         return item
     }
 
     @JvmStatic
     fun getExecutableItem(id: String, amount: Int = 1, player: Optional<Player> = Optional.empty(), usage: Optional<Int> = Optional.empty()): ItemStack {
-        if (!DependencyManager.executableItems || !ExecutableItemsAPI.getExecutableItemsManager().isValidID(id)) return ItemStack(Material.AIR)
-        val executableItem = ExecutableItemsAPI.getExecutableItemsManager().getExecutableItem(id)
-        if (!executableItem.isPresent) return ItemStack(Material.AIR)
+        val executableItem = ExecutableItemsAPI.getExecutableItemsManager().getExecutableItem(id).takeIf {
+            DependencyManager.executableItems && ExecutableItemsAPI.getExecutableItemsManager().isValidID(id) && it.isPresent
+        } ?: return ItemStack(Material.AIR)
         return executableItem.get().buildItem(amount, usage, player)
     }
 

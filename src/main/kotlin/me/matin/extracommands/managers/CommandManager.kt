@@ -1,30 +1,39 @@
 package me.matin.extracommands.managers
 
+import me.matin.core.libs.commandapi.CommandAPI
 import me.matin.core.libs.commandapi.CommandAPICommand
 import me.matin.extracommands.commands.AnimationCommand
 import me.matin.extracommands.commands.BlockCommand
 import me.matin.extracommands.commands.DropCommand
 import me.matin.extracommands.commands.ModifyCommand
-import org.bukkit.plugin.java.JavaPlugin
+import org.bukkit.plugin.Plugin
 
 object CommandManager {
 
-    private val commands = arrayListOf(
-        AnimationCommand.command,
-        BlockCommand.command,
-        DropCommand.command,
-        ModifyCommand.command
+    private fun getCommands() = arrayListOf(
+        AnimationCommand.command(),
+        BlockCommand.command(),
+        DropCommand.command(),
+        ModifyCommand.command()
     )
 
-    private val mainCommand = CommandAPICommand("extracommands")
+    private fun mainCommand() = CommandAPICommand("extracommands")
         .withAliases("lockp", "lprotect")
-        .withSubcommands(*commands.toTypedArray())
+        .withSubcommands(*getCommands().toTypedArray())
 
     @JvmStatic
-    fun registerAll(plugin: JavaPlugin) {
+    fun registerAll(plugin: Plugin) {
         plugin.logger.info("Registering commands...")
-        commands.add(mainCommand)
-        commands.forEach { it.register(plugin) }
+        mainCommand().register(mainCommand().name)
+        getCommands().forEach { it.register(mainCommand().name) }
         plugin.logger.info("Commands got registered.")
+    }
+
+    @JvmStatic
+    fun unregisterAll(plugin: Plugin) {
+        plugin.logger.info("Unregistering commands...")
+        CommandAPI.unregister(mainCommand().name)
+        getCommands().forEach { CommandAPI.unregister(it.name) }
+        plugin.logger.info("Commands got unregistered.")
     }
 }

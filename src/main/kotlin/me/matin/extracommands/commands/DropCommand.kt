@@ -19,44 +19,26 @@ import org.bukkit.block.BlockFace
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
 import java.util.*
-import kotlin.collections.ArrayList
 
 @Suppress("UNCHECKED_CAST")
 object DropCommand {
 
-    private val vanillaItems: Array<String> get() {
-        val finalList = ArrayList<String>()
-        Material.entries.filter { it.isItem && !it.isAir && !it.isLegacy }.forEach { finalList.add(it.name.lowercase()) }
-        return finalList.toTypedArray()
+    private fun getVanillaIDs(): Array<String> =
+        Material.entries.filter { it.isItem && !it.isAir && !it.isLegacy }.map { it.name.lowercase() }.toTypedArray()
+
+    private fun getOraxenIDs(): Array<String> =
+        OraxenItems.getNames().map { it.lowercase() }.takeIf { DependencyManager.oraxen && it.isNotEmpty() }?.toTypedArray() ?: arrayOf("id")
+
+    private fun getExecutableItemIDs(): Array<String> =
+        ExecutableItemsAPI.getExecutableItemsManager().executableItemIdsList.filterNotNull().map { it.lowercase() }.takeIf { DependencyManager.executableItems && it.isNotEmpty() }?.toTypedArray() ?: arrayOf("id")
+
+    private fun getMythicItemIDs(): Array<String> = MythicBukkit.inst().use { inst ->
+        return inst.itemManager.itemNames.filterNotNull().map { it.lowercase() }.takeIf { DependencyManager.mythicMobs && it.isNotEmpty() }?.toTypedArray() ?: arrayOf("id")
     }
 
-    private val oraxenItems: Array<String> get() {
-        val finalList = ArrayList<String>()
-        if (DependencyManager.oraxen) OraxenItems.getNames().filterNotNull().forEach { finalList.add(it.lowercase()) }
-        if (finalList.isEmpty()) finalList.add("id")
-        return finalList.toTypedArray()
-    }
-
-    private val executableItems: Array<String> get() {
-        val finalList = ArrayList<String>()
-        if (DependencyManager.executableItems)
-            ExecutableItemsAPI.getExecutableItemsManager().executableItemIdsList.filterNotNull().forEach { finalList.add(it.lowercase()) }
-        if (finalList.isEmpty()) finalList.add("id")
-        return finalList.toTypedArray()
-    }
-
-    private val mythicItems: Array<String> get() {
-        val finalList = ArrayList<String>()
-        if (DependencyManager.mythicMobs) MythicBukkit.inst().use { inst ->
-            inst.itemManager.itemNames.filterNotNull().forEach { finalList.add(it.lowercase()) }
-        }
-        if (finalList.isEmpty()) finalList.add("id")
-        return finalList.toTypedArray()
-    }
-
-    private val vanillaCommand: CommandAPICommand = CommandAPICommand("minecraft")
+    private fun vanillaCommand(): CommandAPICommand = CommandAPICommand("minecraft")
         .withArguments(
-            MultiLiteralArgument("material", *vanillaItems),
+            TextArgument("material").replaceSuggestions(ArgumentSuggestions.strings { getVanillaIDs() }),
             IntegerArgument("amount", 1),
             LocationArgument("location", LocationType.BLOCK_POSITION),
             WorldArgument("world"),
@@ -70,9 +52,9 @@ object DropCommand {
             commandExecute(item, args)
         })
 
-    private val oraxenCommand: CommandAPICommand = CommandAPICommand("oraxen")
+    private fun oraxenCommand(): CommandAPICommand = CommandAPICommand("oraxen")
         .withArguments(
-            MultiLiteralArgument("id", *oraxenItems),
+            TextArgument("id").replaceSuggestions(ArgumentSuggestions.strings { getOraxenIDs() }),
             IntegerArgument("amount", 1),
             LocationArgument("location", LocationType.BLOCK_POSITION),
             WorldArgument("world"),
@@ -86,9 +68,9 @@ object DropCommand {
             commandExecute(item, args)
         })
 
-    private val executableItemsCommand: CommandAPICommand = CommandAPICommand("executableitems")
+    private fun executableItemsCommand(): CommandAPICommand = CommandAPICommand("executableitems")
         .withArguments(
-            MultiLiteralArgument("id", *executableItems),
+            TextArgument("id").replaceSuggestions(ArgumentSuggestions.strings { getExecutableItemIDs() }),
             IntegerArgument("amount", 1),
             LocationArgument("location", LocationType.BLOCK_POSITION),
             WorldArgument("world"),
@@ -107,9 +89,9 @@ object DropCommand {
             commandExecute(item, args)
         })
 
-    private val mythicMobsCommand: CommandAPICommand = CommandAPICommand("mythicmobs")
+    private fun mythicMobsCommand(): CommandAPICommand = CommandAPICommand("mythicmobs")
         .withArguments(
-            MultiLiteralArgument("id", *mythicItems),
+            TextArgument("id").replaceSuggestions(ArgumentSuggestions.strings { getMythicItemIDs() }),
             IntegerArgument("amount", 1),
             LocationArgument("location", LocationType.BLOCK_POSITION),
             WorldArgument("world"),
@@ -126,9 +108,7 @@ object DropCommand {
     private fun commandExecute(item: ItemStack, args: CommandArguments) {
         if (item.isEmpty || item.type == Material.AIR || item.amount == 0) return
         val nbt = args.getOrDefault("nbt", NBTContainer()) as NBTContainer
-        val nbtItem = NBT.itemStackToNBT(item) ?: return
-        nbtItem.mergeCompound(nbt)
-        val newItem = NBT.itemStackFromNBT(nbtItem) ?: return
+        NBT.modify(item) { it.mergeCompound(nbt) }
         val location  = args["location"] as Location
         val world = args["world"] as World
         location.world = world
@@ -141,22 +121,22 @@ object DropCommand {
             "down" -> BlockFace.DOWN
             else -> BlockFace.SELF
         }
-        if (face == BlockFace.SELF) ItemManager.drop(newItem, location)
-        else ItemManager.drop(newItem, location, face)
+        if (face == BlockFace.SELF) ItemManager.drop(item, location).also { return }
+        ItemManager.drop(item, location, face)
     }
 
-    private val subCommands: Array<CommandAPICommand> get() {
-        val list = arrayListOf(vanillaCommand)
-        if (DependencyManager.oraxen) list.add(oraxenCommand)
-        if (DependencyManager.executableItems) list.add(executableItemsCommand)
-        if (DependencyManager.mythicMobs) list.add(mythicMobsCommand)
+    private fun getSubCommands(): Array<CommandAPICommand> {
+        val list = arrayListOf(vanillaCommand())
+        if (DependencyManager.oraxen) list.add(oraxenCommand())
+        if (DependencyManager.executableItems) list.add(executableItemsCommand())
+        if (DependencyManager.mythicMobs) list.add(mythicMobsCommand())
         return list.toTypedArray()
     }
 
     @JvmStatic
-    val command: CommandAPICommand = CommandAPICommand("dropitem")
+    fun command(): CommandAPICommand = CommandAPICommand("dropitem")
         .withAliases("drop")
         .withFullDescription("Drop item(s) at a location with some extra features.")
         .withPermission("me.matin.extracommands.drop")
-        .withSubcommands(*subCommands)
+        .withSubcommands(*getSubCommands())
 }

@@ -12,22 +12,15 @@ import org.bukkit.World
 
 object BlockCommand {
 
-    private val vanillaBlocks: Array<String> get() {
-        val finalList = ArrayList<String>()
-        Material.entries.filter { it.isBlock }.forEach { finalList.add(it.name.lowercase()) }
-        return finalList.toTypedArray()
-    }
+    private fun getVanillaIDs(): Array<String> =
+        Material.entries.filter { it.isBlock && !it.isAir && !it.isLegacy }.map { it.name.lowercase() }.toTypedArray()
 
-    private val oraxenBlocks: Array<String> get() {
-        val finalList = ArrayList<String>()
-        if (DependencyManager.oraxen) OraxenBlocks.getBlockIDs().filterNotNull().forEach { finalList.add(it.lowercase()) }
-        if (finalList.isEmpty()) finalList.add("id")
-        return finalList.toTypedArray()
-    }
+    private fun getOraxenIDs(): Array<String> =
+        OraxenBlocks.getBlockIDs().map { it.lowercase() }.takeIf { DependencyManager.oraxen && it.isNotEmpty() }?.toTypedArray() ?: arrayOf("id")
 
-    private val vanillaCommand: CommandAPICommand = CommandAPICommand("minecraft")
+    private fun vanillaCommand(): CommandAPICommand = CommandAPICommand("minecraft")
         .withArguments(
-            MultiLiteralArgument("material", *vanillaBlocks),
+            TextArgument("material").replaceSuggestions(ArgumentSuggestions.strings { getVanillaIDs() }),
             LocationArgument("location", LocationType.BLOCK_POSITION),
             WorldArgument("world")
         )
@@ -39,9 +32,9 @@ object BlockCommand {
             BlockManager.changeVanilla(material, location)
         })
 
-    private val oraxenCommand: CommandAPICommand = CommandAPICommand("oraxen")
+    private fun oraxenCommand(): CommandAPICommand = CommandAPICommand("oraxen")
         .withArguments(
-            MultiLiteralArgument("id", *oraxenBlocks),
+            TextArgument("id").replaceSuggestions(ArgumentSuggestions.strings { getOraxenIDs() }),
             LocationArgument("location", LocationType.BLOCK_POSITION),
             WorldArgument("world")
         )
@@ -53,16 +46,16 @@ object BlockCommand {
             BlockManager.changeOraxen(id, location)
         })
 
-    private val subCommands: Array<CommandAPICommand> get() {
-        val list = arrayListOf(vanillaCommand)
-        if (DependencyManager.oraxen) list.add(oraxenCommand)
+    private fun getSubCommands(): Array<CommandAPICommand> {
+        val list = arrayListOf(vanillaCommand())
+        if (DependencyManager.oraxen) list.add(oraxenCommand())
         return list.toTypedArray()
     }
 
     @JvmStatic
-    val command: CommandAPICommand = CommandAPICommand("changeblock")
+    fun command(): CommandAPICommand = CommandAPICommand("changeblock")
         .withAliases("block")
         .withFullDescription("Change a block at a location to another block with directions support.")
         .withPermission("me.matin.extracommands.block")
-        .withSubcommands(*subCommands)
+        .withSubcommands(*getSubCommands())
 }

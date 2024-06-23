@@ -12,7 +12,7 @@ import java.util.Optional
 @Suppress("UNCHECKED_CAST")
 object AnimationCommand {
 
-    private val swingHandCommand: CommandAPICommand = CommandAPICommand("swinghand")
+    private fun swingHandCommand(): CommandAPICommand = CommandAPICommand("swinghand")
         .withArguments(PlayerArgument("player"),
             MultiLiteralArgument("hand", "mainhand", "offhand"))
         .executes(CommandExecutor { _, args ->
@@ -21,18 +21,18 @@ object AnimationCommand {
             PacketManager.swingHand(player, hand)
         })
 
-    private val totemCommand: CommandAPICommand = CommandAPICommand("showtotem")
+    private fun totemCommand(): CommandAPICommand = CommandAPICommand("showtotem")
         .withArguments(PlayerArgument("player"))
         .withOptionalArguments(IntegerArgument("model", 1))
         .executes(CommandExecutor { _, args ->
             val player = args["player"] as Player
             val model = args.getOptional("model") as Optional<Int>
-            PacketManager.showTotem(player, model)
+            PacketManager.showTotem(player, model.orElse(null))
         })
 
     @JvmStatic
-    val command: CommandAPICommand = CommandAPICommand("animation")
+    fun command(): CommandAPICommand = CommandAPICommand("animation")
         .withFullDescription("Play certain animations for someone.")
         .withPermission("me.matin.extracommands.animation")
-        .withSubcommands(swingHandCommand, totemCommand)
+        .withSubcommands(totemCommand(), swingHandCommand())
 }
