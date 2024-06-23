@@ -9,20 +9,17 @@ object BlockManager {
 
     @JvmStatic
     fun changeVanilla(material: String, location: Location) {
-        val mat = Material.getMaterial(material) ?: return
-        if (!mat.isBlock || mat == Material.AIR) return
-        val block = location.block
-        block.type = mat
-        location.world?.setBlockData(location, DirectionalBlockUtils.getBlockData(block.blockData, location)) ?: return
+        val data = location.block.blockData
+        val mat = Material.getMaterial(material.uppercase())?.takeIf { it.isBlock && it != Material.AIR } ?: return
+        val block = location.block.apply { type = mat }
+        location.world?.setBlockData(location, DirectionalBlockUtils.getBlockData(data, block)) ?: return
     }
 
     @JvmStatic
     fun changeOraxen(id: String, location: Location) {
         if (!DependencyManager.oraxen || !OraxenBlocks.isCustomBlock(id)) return
-        if (OraxenBlocks.isOraxenStringBlock(id)) OraxenBlocks.place(id, location)
-        else if (OraxenBlocks.isOraxenNoteBlock(id)) {
-            if (!OraxenBlocks.getNoteBlockMechanic(id)!!.isDirectional) OraxenBlocks.place(id, location)
-            else OraxenBlocks.place(DirectionalBlockUtils.getID(id, location), location)
-        }
+        if (!OraxenBlocks.isOraxenNoteBlock(id)) OraxenBlocks.place(id, location).also { return }
+        if (!OraxenBlocks.getNoteBlockMechanic(id)!!.isDirectional) OraxenBlocks.place(id, location).also { return }
+        OraxenBlocks.place(DirectionalBlockUtils.getID(id, location), location)
     }
 }
