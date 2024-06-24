@@ -20,20 +20,20 @@ object DependencyManager {
 
     private fun checkDependencies(plugin: Plugin) {
         val depends = setOf("MCore")
-        DependencyManager(depends) { name, state ->
+        DependencyManager.checkDepends(depends) { name, state ->
             when (state) {
                 false -> {
                     plugin.logger.warning("$name is required but not installed! Disabling plugin.")
                     Bukkit.getPluginManager().disablePlugin(plugin)
                 }
-                else -> return@DependencyManager
+                else -> return@checkDepends
             }
         }
     }
 
     private fun checkSoftDependencies(plugin: Plugin) {
         val softDepends = setOf("Oraxen", "ExecutableItems", "MythicMobs")
-        DependencyManager(softDepends) { name, state ->
+        DependencyManager.checkDepends(softDepends) { name, state ->
             when (name) {
                 "Oraxen" -> oraxen = state
                 "ExecutableItems" -> executableItems = state

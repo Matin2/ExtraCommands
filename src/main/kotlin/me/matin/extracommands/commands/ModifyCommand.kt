@@ -30,7 +30,7 @@ object ModifyCommand {
             val slots = args["slots"] as String
             val amount = args["amount"] as Int
             val modification = ItemModifyType.valueOf((args["modification"] as String).uppercase())
-            val slotsList = ItemManager[player, slots]
+            val slotsList = ItemManager.getSlots(player, slots)
             if (slotsList.isNotEmpty()) modifyItem[player, slotsList, modification] = amount
         })
 }
