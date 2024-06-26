@@ -1,6 +1,6 @@
 package me.matin.extracommands.managers
 
-import me.matin.core.managers.dependency.DependencyManager
+import me.matin.core.managers.dependency.PluginManager
 import org.bukkit.Bukkit
 import org.bukkit.plugin.Plugin
 
@@ -20,20 +20,20 @@ object DependencyManager {
 
     private fun checkDependencies(plugin: Plugin) {
         val depends = setOf("MCore")
-        DependencyManager.checkDepends(depends) { name, state ->
+        PluginManager.checkState(depends) { name, state ->
             when (state) {
                 false -> {
                     plugin.logger.warning("$name is required but not installed! Disabling plugin.")
                     Bukkit.getPluginManager().disablePlugin(plugin)
                 }
-                else -> return@checkDepends
+                else -> return@checkState
             }
         }
     }
 
     private fun checkSoftDependencies(plugin: Plugin) {
         val softDepends = setOf("Oraxen", "ExecutableItems", "MythicMobs")
-        DependencyManager.checkDepends(softDepends) { name, state ->
+        PluginManager.checkState(softDepends) { name, state ->
             when (name) {
                 "Oraxen" -> oraxen = state
                 "ExecutableItems" -> executableItems = state
