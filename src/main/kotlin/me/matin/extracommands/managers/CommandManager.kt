@@ -1,16 +1,16 @@
 package me.matin.extracommands.managers
 
-import me.matin.core.libs.commandapi.CommandAPI
-import me.matin.core.libs.commandapi.CommandAPICommand
 import me.matin.extracommands.commands.AnimationCommand
 import me.matin.extracommands.commands.BlockCommand
 import me.matin.extracommands.commands.DropCommand
 import me.matin.extracommands.commands.ModifyCommand
+import me.matin.mcore.libs.commandapi.CommandAPI
+import me.matin.mcore.libs.commandapi.CommandAPICommand
 import org.bukkit.plugin.Plugin
 
 object CommandManager {
 
-    private fun getCommands() = arrayListOf(
+    private fun getCommands(): ArrayList<CommandAPICommand> = arrayListOf(
         AnimationCommand.command(),
         BlockCommand.command(),
         DropCommand.command(),

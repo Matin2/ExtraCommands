@@ -1,9 +1,10 @@
+import org.jetbrains.kotlin.gradle.internal.config.LanguageFeature
+
 plugins {
-    kotlin("jvm") version "2.0.0"
-    id("io.papermc.paperweight.userdev") version "1.7.1"
+	kotlin("jvm") version "2.1.10"
 }
 
-group = "com.github.Matin2"
+group = "me.matin"
 version = "1.0"
 
 repositories {
@@ -11,39 +12,30 @@ repositories {
     gradlePluginPortal()
     flatDir { dirs("libs") }
     maven("https://repo.papermc.io/repository/maven-public/")
-    maven("https://repo.oraxen.com/snapshots/")
+	maven("https://repo.nexomc.com/releases")
     maven("https://mvn.lumine.io/repository/maven-public/")
     maven("https://jitpack.io")
 }
 
 dependencies {
-    paperweight.paperDevBundle("1.21-R0.1-SNAPSHOT")
-    compileOnly("me.matin.core:MCore:1")
-    compileOnly("io.th0rgal:oraxen:2.0-SNAPSHOT")
-    compileOnly("io.lumine:Mythic-Dist:5.6.1")
-    compileOnly("com.ssomar.score:SCore:4.24.5.5")
+	compileOnly("io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT")
+	compileOnly(fileTree("libs"))
+	compileOnly("com.nexomc:nexo:1.0.0")
+	compileOnly("io.lumine:Mythic-Dist:5.8.0")
+	
+	compileOnly(kotlin("stdlib"))
+	compileOnly(kotlin("reflect"))
 }
 
-tasks.build {
-    paperweight.reobfArtifactConfiguration = io.papermc.paperweight.userdev.ReobfArtifactConfiguration.MOJANG_PRODUCTION
-}
-
+val kotlinVersion = "2.1.10"
 val javaVersion = 21
 
-java {
-    val languageVersion = JavaVersion.toVersion(javaVersion)
-    toolchain.languageVersion.set(JavaLanguageVersion.of(javaVersion))
-    sourceCompatibility = languageVersion
-    targetCompatibility = languageVersion
-}
-
 tasks.processResources {
-    val ver = mapOf("version" to version)
-    inputs.properties(ver)
-    filteringCharset = "UTF-8"
-    filesMatching("plugin.yml") {
-        expand(ver)
-    }
+	val ver = "version" to version.toString().replaceAfter('-', "SNAPSHOT")
+	val kotlinVer = "kotlin_version" to kotlinVersion
+	inputs.properties(ver, kotlinVer)
+	filteringCharset = "UTF-8"
+	filesMatching("plugin.yml") { expand(ver, kotlinVer) }
 }
 
 tasks.withType<JavaCompile> {
@@ -53,4 +45,11 @@ tasks.withType<JavaCompile> {
 
 kotlin {
     jvmToolchain(javaVersion)
+	val features = setOf(
+		LanguageFeature.WhenGuards,
+		LanguageFeature.BreakContinueInInlineLambdas
+	)
+	compilerOptions {
+		sourceSets.all { features.forEach { languageSettings.enableLanguageFeature(it.name) } }
+	}
 }

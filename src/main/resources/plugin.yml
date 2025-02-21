@@ -4,13 +4,16 @@ main: me.matin.extracommands.ExtraCommands
 api-version: '1.20'
 prefix: ExtraCommands
 description: Plugin that adds some extra commands to your server.
+#libraries:
+#- "org.jetbrains.kotlin:kotlin-stdlib:2.1.10"
+#- "org.jetbrains.kotlin:kotlin-reflect:2.1.10"
 depend:
-  - MCore
+- MCore
 softdepend:
-  - Oraxen
-  - MythicMobs
-  - ExecutableItems
-  - SCore
+- Nexo
+- MythicMobs
+- ExecutableItems
+- SCore
 permissions:
   extracommands.*:
     description: "Permission to use all of the plugin's commands."
