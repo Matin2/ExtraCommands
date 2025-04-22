@@ -1,7 +1,11 @@
 package me.matin.extracommands
 
+import me.matin.extracommands.hooks.ExecutableItemsHook
+import me.matin.extracommands.hooks.MythicHook
+import me.matin.extracommands.hooks.NexoHook
 import me.matin.extracommands.managers.CommandManager
-import me.matin.mcore.managers.dependency.DependencyManager
+import me.matin.mcore.managers.hook.Hook
+import me.matin.mcore.managers.hook.HooksManager
 import org.bukkit.plugin.java.JavaPlugin
 
 @Suppress("unused")
@@ -9,7 +13,7 @@ class ExtraCommands: JavaPlugin() {
 	
 	override fun onEnable() {
 		instance = this
-		Dependencies.check()
+		hooksManager.manage()
 		CommandManager.registerAll(this)
 		logger.info("Plugin enabled.")
 	}
@@ -23,21 +27,13 @@ class ExtraCommands: JavaPlugin() {
 		
 		lateinit var instance: ExtraCommands
 			private set
-	}
-}
-
-object Dependencies: DependencyManager(ExtraCommands.instance) {
-	
-	val nexo by addDependency("Nexo", false)::available
-	val mythicMobs by addDependency("MythicMobs", false)::available
-	val executableItems get() = score && exeItems
-	private val exeItems by addDependency("ExecutableItems", false)::available
-	private val score by addDependency("SCore", false)::available
-	
-	fun check() {
-		ExtraCommands.instance.logger.info("Checking for dependencies...")
-		addDependency("MCore", true)
-		manage()
-		ExtraCommands.instance.logger.info("Checking dependencies completed.")
+		val hooksManager = HooksManager(
+			instance,
+			Hook("MCore", true),
+			Hook("SCore", false),
+			NexoHook,
+			MythicHook,
+			ExecutableItemsHook
+		)
 	}
 }

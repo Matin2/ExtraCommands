@@ -1,75 +1,45 @@
 package me.matin.extracommands.managers
 
-import com.nexomc.nexo.api.NexoItems
-import com.ssomar.score.api.executableitems.ExecutableItemsAPI
-import io.lumine.mythic.bukkit.MythicBukkit
-import me.matin.extracommands.Dependencies
+import me.matin.extracommands.commands.DropCommand.commandExecute
+import me.matin.mcore.libs.commandapi.CommandAPICommand
+import me.matin.mcore.libs.commandapi.arguments.*
+import me.matin.mcore.libs.commandapi.executors.CommandExecutor
+import me.matin.mcore.libs.nbtapi.NBTContainer
 import org.bukkit.Material
-import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
-import java.util.*
+
+val extraItems: MutableList<ExtraItem> = mutableListOf(VanillaItem())
 
 interface ExtraItem {
 	
-	fun requirements(): Boolean
-	
 	fun allIDs(): List<String>
+	
+	fun dropCommand(): CommandAPICommand
 }
 
-object VanillaItem: ExtraItem {
-	
-	override fun requirements(): Boolean = true
+class VanillaItem: ExtraItem {
 	
 	override fun allIDs(): List<String> =
 		Material.entries.filter { it.isItem && !it.isLegacy }.map { it.name.lowercase() }
 	
-	fun getItem(material: String, amount: Int = 1): ItemStack {
-		val mat = Material.getMaterial(material.uppercase()) ?: Material.AIR
-		return ItemStack(mat, amount)
-	}
-}
-
-object NexoItem: ExtraItem {
+	override fun dropCommand(): CommandAPICommand = CommandAPICommand("minecraft")
+		.withArguments(
+			TextArgument("material").replaceSuggestions(ArgumentSuggestions.strings {
+				allIDs().toTypedArray().ifEmpty { arrayOf("id") }
+			}),
+			IntegerArgument("amount", 1),
+			LocationArgument("location", LocationType.BLOCK_POSITION),
+			WorldArgument("world"),
+		)
+		.withOptionalArguments(
+			MultiLiteralArgument("face", "north", "south", "east", "west", "up", "down", "none"),
+			NBTCompoundArgument<NBTContainer>("nbt")
+		)
+		.executes(CommandExecutor { _, args ->
+			val item = getItem(args["material"] as String, args["amount"] as Int)
+			commandExecute(item, args)
+		})
 	
-	override fun requirements(): Boolean = Dependencies.nexo
-	
-	override fun allIDs(): List<String> =
-		NexoItems.unexcludedItemNames().map { it.lowercase() }
-	
-	fun getItem(id: String, amount: Int = 1): ItemStack {
-		if (!NexoItems.exists(id)) return ItemStack(Material.AIR)
-		return NexoItems.itemFromId(id)!!.setAmount(amount).build()
-	}
-}
-
-object ExecutableItem: ExtraItem {
-	
-	override fun requirements(): Boolean = Dependencies.executableItems
-	
-	override fun allIDs(): List<String> =
-		ExecutableItemsAPI.getExecutableItemsManager().executableItemIdsList.filterNotNull()
-			.map { it.lowercase() }
-	
-	fun getItem(
-		id: String,
-		amount: Int = 1,
-		player: Optional<Player> = Optional.empty(),
-		usage: Optional<Int> = Optional.empty(),
-	): ItemStack {
-		if (ExecutableItemsAPI.getExecutableItemsManager().isValidID(id) != true) return ItemStack(Material.AIR)
-		return ExecutableItemsAPI.getExecutableItemsManager().getExecutableItem(id).get()
-			.buildItem(amount, usage, player)
-	}
-}
-
-object MythicItem: ExtraItem {
-	
-	override fun requirements(): Boolean = Dependencies.mythicMobs
-	
-	override fun allIDs(): List<String> =
-		MythicBukkit.inst().itemManager.itemNames.filterNotNull().map { it.lowercase() }
-	
-	fun getItem(id: String, amount: Int = 1): ItemStack = MythicBukkit.inst().itemManager.run {
-		if (itemNames.contains(id)) getItemStack(id, amount) else ItemStack(Material.AIR)
-	}
+	private fun getItem(material: String, amount: Int = 1): ItemStack =
+		ItemStack(Material.getMaterial(material.uppercase()) ?: Material.AIR, amount)
 }
