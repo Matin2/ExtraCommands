@@ -1,7 +1,7 @@
 import org.jetbrains.kotlin.gradle.internal.config.LanguageFeature
 
 plugins {
-	kotlin("jvm") version "2.1.10"
+	kotlin("jvm") version "2.1.20"
 }
 
 group = "me.matin"
@@ -20,14 +20,14 @@ repositories {
 dependencies {
 	compileOnly("io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT")
 	compileOnly(fileTree("libs"))
-	compileOnly("com.nexomc:nexo:1.0.0")
+	compileOnly("com.nexomc:nexo:1.4.0")
 	compileOnly("io.lumine:Mythic-Dist:5.8.0")
 	
 	compileOnly(kotlin("stdlib"))
 	compileOnly(kotlin("reflect"))
 }
 
-val kotlinVersion = "2.1.10"
+val kotlinVersion = "2.1.20"
 val javaVersion = 21
 
 tasks.processResources {
