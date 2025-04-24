@@ -3,74 +3,41 @@ package me.matin.extracommands.hooks
 import com.nexomc.nexo.api.NexoBlocks
 import com.nexomc.nexo.api.NexoItems
 import com.nexomc.nexo.mechanics.custom_block.noteblock.directional.DirectionalBlock
-import me.matin.extracommands.commands.DropCommand.commandExecute
+import me.matin.extracommands.commands.BlockCommand
+import me.matin.extracommands.commands.DropCommand
 import me.matin.extracommands.managers.*
-import me.matin.mcore.libs.commandapi.CommandAPICommand
-import me.matin.mcore.libs.commandapi.arguments.*
-import me.matin.mcore.libs.commandapi.executors.CommandExecutor
-import me.matin.mcore.libs.nbtapi.NBTContainer
+import me.matin.mcore.libs.commandapi.kotlindsl.getValue
 import me.matin.mcore.managers.hook.Hook
 import org.bukkit.Location
 import org.bukkit.Material
-import org.bukkit.World
 import org.bukkit.block.Block
 import org.bukkit.inventory.ItemStack
 
 object NexoHook: Hook("Nexo", false, { it == "1.4" }) {
 	
-	override fun onCheck() {
+	override fun onFirstCheck() {
 		if (!available) return
-		extraBlocks.addFirst(NexoBlock())
-		extraItems.addFirst(NexoItem())
+		customBlocks.addFirst(Blocks())
+		customItems.addFirst(Items())
 	}
 	
-	class NexoItem: ExtraItem {
+	class Items: CustomItems {
 		
 		override fun allIDs(): List<String> = NexoItems.unexcludedItemNames().map { it.lowercase() }
 		
-		override fun dropCommand(): CommandAPICommand = CommandAPICommand("nexo")
-			.withArguments(
-				TextArgument("id").replaceSuggestions(ArgumentSuggestions.strings {
-					allIDs().toTypedArray().ifEmpty { arrayOf("id") }
-				}),
-				IntegerArgument("amount", 1),
-				LocationArgument("location", LocationType.BLOCK_POSITION),
-				WorldArgument("world"),
-			)
-			.withOptionalArguments(
-				MultiLiteralArgument("face", "north", "south", "east", "west", "up", "down", "none"),
-				NBTCompoundArgument<NBTContainer>("nbt")
-			)
-			.executes(CommandExecutor { _, args ->
-				val item = getItem(args["id"] as String, args["amount"] as Int)
-				commandExecute(item, args)
-			})
-		
-		private fun getItem(id: String, amount: Int = 1): ItemStack {
-			if (!NexoItems.exists(id)) return ItemStack(Material.AIR)
-			return NexoItems.itemFromId(id)!!.setAmount(amount).build()
+		override fun dropCommand() = DropCommand.Command("nexo", this) {
+			val id: String by it
+			val amount: Int by it
+			if (NexoItems.exists(id)) NexoItems.itemFromId(id)!!.setAmount(amount).build()
+			else ItemStack(Material.AIR)
 		}
 	}
 	
-	class NexoBlock: ExtraBlock {
+	class Blocks: CustomBlocks {
 		
 		private inline val DirectionalBlock.isDirectional get() = isFurnace || isDropper
 		override fun allIDs(): List<String> = NexoBlocks.blockIDs().map { it.lowercase() }
-		override fun placeCommand(): CommandAPICommand = CommandAPICommand("nexo")
-			.withArguments(
-				TextArgument("id").replaceSuggestions(ArgumentSuggestions.strings {
-					allIDs().toTypedArray().ifEmpty { arrayOf("id") }
-				}),
-				LocationArgument("location", LocationType.BLOCK_POSITION),
-				WorldArgument("world")
-			)
-			.executes(CommandExecutor { _, args ->
-				val id = args["id"] as String
-				val location = args["location"] as Location
-				val world = args["world"] as World
-				location.world = world
-				placeBlock(id, location, location.block.direction)
-			})
+		override fun placeCommand() = BlockCommand.Command("nexo", this)
 		
 		override fun direction(block: Block): Direction? {
 			if (!NexoBlocks.isNexoNoteBlock(block)) return null

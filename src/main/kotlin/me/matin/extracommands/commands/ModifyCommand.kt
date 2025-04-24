@@ -3,6 +3,7 @@ package me.matin.extracommands.commands
 import me.matin.mcore.libs.commandapi.CommandAPICommand
 import me.matin.mcore.libs.commandapi.arguments.*
 import me.matin.mcore.libs.commandapi.executors.CommandExecutor
+import me.matin.mcore.libs.commandapi.kotlindsl.getValue
 import org.bukkit.entity.Player
 import org.bukkit.inventory.meta.Damageable
 
@@ -23,11 +24,11 @@ object ModifyCommand {
 			IntegerArgument("amount", 1),
 		)
 		.executes(CommandExecutor { _, args ->
-			val type = args["type"] as String
-			val player = args["player"] as Player
-			val slotsString = args["slots"] as String
-			val amount = args["amount"] as Int
-			val modification = args["modification"] as String
+			val type: String by args
+			val player: Player by args
+			val slotsString: String by args
+			val amount: Int by args
+			val modification: String by args
 			val slots = slotsString.split(',').mapNotNull { it.toIntOrNull() ?: equipmentSlot(player, it) }
 			when (type) {
 				"amount" -> slots.forEach { modifyAmount(player, it, amount, modification) }

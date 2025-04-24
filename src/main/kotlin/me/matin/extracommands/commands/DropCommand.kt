@@ -1,39 +1,68 @@
 package me.matin.extracommands.commands
 
-import me.matin.extracommands.managers.extraItems
+import me.matin.extracommands.managers.CustomItems
+import me.matin.extracommands.managers.customItems
 import me.matin.mcore.libs.commandapi.CommandAPICommand
+import me.matin.mcore.libs.commandapi.arguments.*
 import me.matin.mcore.libs.commandapi.executors.CommandArguments
+import me.matin.mcore.libs.commandapi.executors.CommandExecutor
+import me.matin.mcore.libs.commandapi.kotlindsl.getValue
 import me.matin.mcore.libs.nbtapi.NBT
+import me.matin.mcore.libs.nbtapi.NBTContainer
 import me.matin.mcore.libs.nbtapi.iface.ReadWriteNBT
-import me.matin.mcore.methods.dropItem
 import org.bukkit.Location
-import org.bukkit.Material
 import org.bukkit.World
 import org.bukkit.block.BlockFace
 import org.bukkit.inventory.ItemStack
-import kotlin.jvm.optionals.getOrNull
 
 @Suppress("UNCHECKED_CAST")
 object DropCommand {
 	
-	fun commandExecute(item: ItemStack, args: CommandArguments) {
-		if (item.isEmpty || item.type == Material.AIR || item.amount == 0) return
-		val nbt = args.getOptional("nbt").getOrNull() as? ReadWriteNBT
+	class Command(
+		private val name: String,
+		private val customItems: CustomItems,
+		private vararg val optionalArguments: Argument<*>,
+		private val item: (CommandArguments) -> ItemStack,
+	) {
+		
+		val command: CommandAPICommand
+			get() = CommandAPICommand(name)
+				.withArguments(
+					TextArgument("id").replaceSuggestions(ArgumentSuggestions.strings {
+						customItems.allIDs().toTypedArray().ifEmpty { arrayOf("id") }
+					}),
+					IntegerArgument("amount", 1),
+					LocationArgument("location", LocationType.PRECISE_POSITION, true),
+					WorldArgument("world"),
+				).withOptionalArguments(
+					MultiLiteralArgument("face", "north", "south", "east", "west", "up", "down", "none"),
+					NBTCompoundArgument<NBTContainer>("nbt"),
+				).withOptionalArguments(*optionalArguments)
+				.executes(CommandExecutor { _, args ->
+					val item = item(args)
+					val location: Location by args
+					location.world = args["world"] as World
+					val nbt: ReadWriteNBT? by args
+					val face: String? by args
+					dropItem(item, nbt, location, getFace(face))
+				})
+	}
+	
+	private fun getFace(face: String?) = when (face) {
+		"north" -> BlockFace.NORTH
+		"south" -> BlockFace.SOUTH
+		"east" -> BlockFace.EAST
+		"west" -> BlockFace.WEST
+		"up" -> BlockFace.UP
+		"down" -> BlockFace.DOWN
+		else -> BlockFace.SELF
+	}
+	
+	fun dropItem(item: ItemStack, nbt: ReadWriteNBT?, location: Location, face: BlockFace) {
+		if (item.isEmpty) return
 		if (nbt != null) NBT.modify(item) { it.mergeCompound(nbt) }
-		val location = args["location"] as Location
-		val world = args["world"] as World
-		location.world = world
-		val face = when (args.getOrDefault("face", "none") as String) {
-			"north" -> BlockFace.NORTH
-			"south" -> BlockFace.SOUTH
-			"east" -> BlockFace.EAST
-			"west" -> BlockFace.WEST
-			"up" -> BlockFace.UP
-			"down" -> BlockFace.DOWN
-			else -> BlockFace.SELF
-		}
-		if (face == BlockFace.SELF) dropItem(item, location).also { return }
-		dropItem(item, location, face)
+		val dropLocation = if (face != BlockFace.SELF) location.block.getRelative(face).location else location
+		location.world.dropItemNaturally(dropLocation, item)
 	}
 	
 	@JvmStatic
@@ -41,5 +70,5 @@ object DropCommand {
 		.withAliases("drop")
 		.withFullDescription("Drop item(s) at a location with some extra features.")
 		.withPermission("me.matin.extracommands.drop")
-		.withSubcommands(*extraItems.map { it.dropCommand() }.toTypedArray())
+		.withSubcommands(*customItems.map { it.dropCommand().command }.toTypedArray())
 }
