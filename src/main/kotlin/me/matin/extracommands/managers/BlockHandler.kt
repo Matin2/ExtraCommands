@@ -1,17 +1,51 @@
 package me.matin.extracommands.managers
 
-import me.matin.extracommands.commands.BlockCommand
+import me.matin.mcore.libs.commandapi.CommandAPICommand
+import me.matin.mcore.libs.commandapi.arguments.*
+import me.matin.mcore.libs.commandapi.executors.CommandExecutor
+import me.matin.mcore.libs.commandapi.kotlindsl.getValue
 import org.bukkit.Axis
 import org.bukkit.Location
 import org.bukkit.Material
+import org.bukkit.World
 import org.bukkit.block.Block
 import org.bukkit.block.BlockFace
 import org.bukkit.block.data.Directional
 import org.bukkit.block.data.Orientable
+import java.util.concurrent.CompletableFuture
 
-val customBlocks: MutableList<CustomBlocks> = mutableListOf(VanillaBlock())
+val blockHandlers: MutableList<BlockHandler> = mutableListOf(VanillaBlockHandler())
 val Block.direction: Direction?
-	get() = customBlocks.firstNotNullOfOrNull { it.direction(this) }
+	get() = blockHandlers.firstNotNullOfOrNull { it.direction(this) }
+
+abstract class BlockHandler(val name: String) {
+	
+	abstract fun allIDs(): List<String>
+	
+	abstract fun direction(block: Block): Direction?
+	
+	open fun placeCommandConfig() = CommandConfig { _, args ->
+		val id: String by args
+		val location: Location by args
+		val world: World by args
+		location.world = world
+		placeBlock(id, location, location.block.direction)
+	}
+	
+	abstract fun placeBlock(id: String, location: Location, direction: Direction?)
+	
+	val placeCommand: CommandAPICommand
+		get() = CommandAPICommand(name)
+			.withArguments(
+				TextArgument("id").replaceSuggestions(ArgumentSuggestions.stringCollectionAsync {
+					CompletableFuture.supplyAsync { allIDs() }
+				}),
+				LocationArgument("location", LocationType.BLOCK_POSITION),
+				WorldArgument("world"),
+			)
+			.withArguments(placeCommandConfig().arguments)
+			.executes(CommandExecutor(placeCommandConfig().action))
+}
 
 enum class Direction(internal val blockFace: BlockFace?, internal val axis: Axis?) {
 	X(null, Axis.X),
@@ -25,23 +59,10 @@ enum class Direction(internal val blockFace: BlockFace?, internal val axis: Axis
 	DOWN(BlockFace.DOWN, null);
 }
 
-interface CustomBlocks {
-	
-	fun allIDs(): List<String>
-	
-	fun placeCommand(): BlockCommand.Command
-	
-	fun direction(block: Block): Direction?
-	
-	fun placeBlock(id: String, location: Location, direction: Direction?)
-}
-
-class VanillaBlock: CustomBlocks {
+class VanillaBlockHandler: BlockHandler("minecraft") {
 	
 	override fun allIDs() =
 		Material.entries.filter { it.isBlock && !it.isLegacy }.map { it.name.lowercase() }
-	
-	override fun placeCommand() = BlockCommand.Command("minecraft", this)
 	
 	override fun direction(block: Block): Direction? {
 		val data = block.blockData

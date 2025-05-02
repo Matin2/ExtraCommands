@@ -11,6 +11,15 @@ import org.bukkit.plugin.java.JavaPlugin
 @Suppress("unused")
 class ExtraCommands: JavaPlugin() {
 	
+	private val hooksManager = HooksManager(
+		instance,
+		Hook("MCore", true),
+		Hook("SCore", false),
+		NexoHook,
+		MythicHook,
+		ExecutableItemsHook
+	)
+	
 	override fun onEnable() {
 		instance = this
 		hooksManager.manage()
@@ -27,13 +36,5 @@ class ExtraCommands: JavaPlugin() {
 		
 		lateinit var instance: ExtraCommands
 			private set
-		val hooksManager = HooksManager(
-			instance,
-			Hook("MCore", true),
-			Hook("SCore", false),
-			NexoHook,
-			MythicHook,
-			ExecutableItemsHook
-		)
 	}
 }

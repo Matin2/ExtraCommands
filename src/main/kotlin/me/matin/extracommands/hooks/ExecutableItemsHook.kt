@@ -1,9 +1,9 @@
 package me.matin.extracommands.hooks
 
 import com.ssomar.score.api.executableitems.ExecutableItemsAPI
-import me.matin.extracommands.commands.DropCommand
-import me.matin.extracommands.managers.CustomItems
-import me.matin.extracommands.managers.customItems
+import me.matin.extracommands.managers.CommandConfig
+import me.matin.extracommands.managers.ItemHandler
+import me.matin.extracommands.managers.itemHandlers
 import me.matin.mcore.libs.commandapi.arguments.IntegerArgument
 import me.matin.mcore.libs.commandapi.arguments.PlayerArgument
 import me.matin.mcore.libs.commandapi.kotlindsl.getValue
@@ -17,30 +17,25 @@ object ExecutableItemsHook: Hook("ExecutableItems", false) {
 	
 	override fun onFirstCheck() {
 		if (!available) return
-		customItems.addFirst(Items())
+		itemHandlers.addFirst(ExecutableItemHandler())
 	}
+}
+
+class ExecutableItemHandler: ItemHandler("executableitems") {
 	
-	class Items: CustomItems {
-		
-		override fun allIDs(): List<String> =
-			ExecutableItemsAPI.getExecutableItemsManager().executableItemIdsList.filterNotNull()
-				.map { it.lowercase() }
-		
-		@Suppress("UNCHECKED_CAST")
-		override fun dropCommand() = DropCommand.Command(
-			"executableitems",
-			this,
-			IntegerArgument("usage", -1),
-			PlayerArgument("owner")
-		) {
-			val owner = it.getOptional("owner") as Optional<Player>
-			var usage = it.getOptional("usage") as Optional<Int>
-			if (usage.get() == -1) usage = Optional.empty()
-			val id: String by it
-			val amount: Int by it
-			if (ExecutableItemsAPI.getExecutableItemsManager().isValidID(id))
-				ExecutableItemsAPI.getExecutableItemsManager().getExecutableItem(id).get()
-					.buildItem(amount, usage, owner) else ItemStack(Material.AIR)
-		}
+	override fun allIDs(): List<String> =
+		ExecutableItemsAPI.getExecutableItemsManager().executableItemIdsList.filterNotNull()
+			.map { it.lowercase() }
+	
+	override fun getItem(id: String, amount: Int) = ItemStack.empty()
+	
+	@Suppress("UNCHECKED_CAST")
+	override fun dropCommandConfig() = CommandConfig(IntegerArgument("usage", -1), PlayerArgument("owner")) { _, args ->
+		val id: String by args
+		val amount: Int by args
+		val owner = args.getOptional("owner") as Optional<Player>
+		val usage = args.getOptional("usage").takeUnless { it.get() as Int == -1 } as? Optional<Int> ?: Optional.empty()
+		if (ExecutableItemsAPI.getExecutableItemsManager().isValidID(id)) ExecutableItemsAPI.getExecutableItemsManager()
+			.getExecutableItem(id).get().buildItem(amount, usage, owner)!! else ItemStack(Material.AIR)
 	}
 }

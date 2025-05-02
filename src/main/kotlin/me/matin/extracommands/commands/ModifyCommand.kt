@@ -1,6 +1,7 @@
 package me.matin.extracommands.commands
 
 import me.matin.mcore.libs.commandapi.CommandAPICommand
+import me.matin.mcore.libs.commandapi.StringTooltip
 import me.matin.mcore.libs.commandapi.arguments.*
 import me.matin.mcore.libs.commandapi.executors.CommandExecutor
 import me.matin.mcore.libs.commandapi.kotlindsl.getValue
@@ -15,10 +16,26 @@ object ModifyCommand {
 		.withFullDescription("Modify durability/amount of an item in a player's inventory.")
 		.withPermission("me.matin.extracommands.modify")
 		.withArguments(
-			MultiLiteralArgument("type", "amount", "durability"),
+			MultiLiteralArgument("type", "amount", "durability").replaceSuggestions(
+				ArgumentSuggestions.stringsWithTooltips(
+					StringTooltip.ofString("amount", "Modify the amount of the item."),
+					StringTooltip.ofString("durability", "Modify the durability of the item."),
+				)
+			),
 			PlayerArgument("player"),
-			TextArgument("slots").replaceSuggestions(ArgumentSuggestions.strings {
-				arrayOf("mainhand", "offhand", "helmet", "chestplate", "leggings", "boots")
+			TextArgument("slots").replaceSuggestions(ArgumentSuggestions.stringsWithTooltipsCollection {
+				buildList {
+					val player: Player by it.previousArgs
+					val addSuggestion: (String, Int) -> Unit = { name, slot ->
+						if (name !in it.currentArg) add(StringTooltip.ofString("${it.currentArg},$name", "slot: $slot"))
+					}
+					addSuggestion("mainhand", player.inventory.heldItemSlot)
+					addSuggestion("offhand", 40)
+					addSuggestion("helmet", 39)
+					addSuggestion("chestplate", 38)
+					addSuggestion("leggings", 37)
+					addSuggestion("boots", 36)
+				}
 			}),
 			MultiLiteralArgument("modification", "set", "add", "take"),
 			IntegerArgument("amount", 1),
@@ -47,6 +64,7 @@ object ModifyCommand {
 		item.amount.coerceAtMost(maxAmount)
 		player.inventory.setItem(slot, item)
 	}
+	
 	private fun modifyDurability(player: Player, slot: Int, amount: Int, type: String) {
 		val item = player.inventory.getItem(slot) ?: return
 		val meta = if (item.hasItemMeta()) item.itemMeta!! else return
