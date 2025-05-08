@@ -1,9 +1,5 @@
 package me.matin.extracommands.managers
 
-import me.matin.mcore.libs.commandapi.CommandAPICommand
-import me.matin.mcore.libs.commandapi.arguments.*
-import me.matin.mcore.libs.commandapi.executors.CommandExecutor
-import me.matin.mcore.libs.commandapi.kotlindsl.getValue
 import org.bukkit.Axis
 import org.bukkit.Location
 import org.bukkit.Material
@@ -12,7 +8,6 @@ import org.bukkit.block.Block
 import org.bukkit.block.BlockFace
 import org.bukkit.block.data.Directional
 import org.bukkit.block.data.Orientable
-import java.util.concurrent.CompletableFuture
 
 val blockHandlers: MutableList<BlockHandler> = mutableListOf(VanillaBlockHandler())
 val Block.direction: Direction?
@@ -24,27 +19,15 @@ abstract class BlockHandler(val name: String) {
 	
 	abstract fun direction(block: Block): Direction?
 	
+	abstract fun placeBlock(id: String, location: Location, direction: Direction?)
+	
 	open fun placeCommandConfig() = CommandConfig { _, args ->
-		val id: String by args
-		val location: Location by args
-		val world: World by args
+		val id = args["id"] as String
+		val location = args["location"] as Location
+		val world = args["world"] as World
 		location.world = world
 		placeBlock(id, location, location.block.direction)
 	}
-	
-	abstract fun placeBlock(id: String, location: Location, direction: Direction?)
-	
-	val placeCommand: CommandAPICommand
-		get() = CommandAPICommand(name)
-			.withArguments(
-				TextArgument("id").replaceSuggestions(ArgumentSuggestions.stringCollectionAsync {
-					CompletableFuture.supplyAsync { allIDs() }
-				}),
-				LocationArgument("location", LocationType.BLOCK_POSITION),
-				WorldArgument("world"),
-			)
-			.withArguments(placeCommandConfig().arguments)
-			.executes(CommandExecutor(placeCommandConfig().action))
 }
 
 enum class Direction(internal val blockFace: BlockFace?, internal val axis: Axis?) {
@@ -64,13 +47,10 @@ class VanillaBlockHandler: BlockHandler("minecraft") {
 	override fun allIDs() =
 		Material.entries.filter { it.isBlock && !it.isLegacy }.map { it.name.lowercase() }
 	
-	override fun direction(block: Block): Direction? {
-		val data = block.blockData
-		return when (data) {
-			is Directional -> runCatching { Direction.valueOf(data.facing.name) }.getOrNull()
-			is Orientable -> runCatching { Direction.valueOf(data.axis.name) }.getOrNull()
-			else -> null
-		}
+	override fun direction(block: Block) = when (val data = block.blockData) {
+		is Directional -> runCatching { Direction.valueOf(data.facing.name) }.getOrNull()
+		is Orientable -> runCatching { Direction.valueOf(data.axis.name) }.getOrNull()
+		else -> null
 	}
 	
 	override fun placeBlock(id: String, location: Location, direction: Direction?) {
@@ -79,15 +59,10 @@ class VanillaBlockHandler: BlockHandler("minecraft") {
 		direction ?: return
 		val data = location.block.blockData
 		when (data) {
-			is Directional if direction.blockFace != null && direction.blockFace in data.faces -> {
-				data.facing = direction.blockFace
-				location.block.blockData = data
-			}
-			
-			is Orientable if direction.axis != null && direction.axis in data.axes -> {
-				data.axis = direction.axis
-				location.block.blockData = data
-			}
+			is Directional -> data.facing = direction.blockFace.takeIf { it in data.faces } ?: return
+			is Orientable -> data.axis = direction.axis.takeIf { it in data.axes } ?: return
+			else -> return
 		}
+		location.block.blockData = data
 	}
 }

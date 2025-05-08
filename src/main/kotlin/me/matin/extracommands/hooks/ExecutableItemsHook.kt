@@ -6,7 +6,6 @@ import me.matin.extracommands.managers.ItemHandler
 import me.matin.extracommands.managers.itemHandlers
 import me.matin.mcore.libs.commandapi.arguments.IntegerArgument
 import me.matin.mcore.libs.commandapi.arguments.PlayerArgument
-import me.matin.mcore.libs.commandapi.kotlindsl.getValue
 import me.matin.mcore.managers.hook.Hook
 import org.bukkit.Material
 import org.bukkit.entity.Player
@@ -31,8 +30,8 @@ class ExecutableItemHandler: ItemHandler("executableitems") {
 	
 	@Suppress("UNCHECKED_CAST")
 	override fun dropCommandConfig() = CommandConfig(IntegerArgument("usage", -1), PlayerArgument("owner")) { _, args ->
-		val id: String by args
-		val amount: Int by args
+		val id = args["id"] as String
+		val amount = args["amount"] as Int
 		val owner = args.getOptional("owner") as Optional<Player>
 		val usage = args.getOptional("usage").takeUnless { it.get() as Int == -1 } as? Optional<Int> ?: Optional.empty()
 		if (ExecutableItemsAPI.getExecutableItemsManager().isValidID(id)) ExecutableItemsAPI.getExecutableItemsManager()

@@ -18,8 +18,10 @@ repositories {
 }
 
 dependencies {
-	compileOnly("io.papermc.paper:paper-api:1.21.5-R0.1-SNAPSHOT")
-	compileOnly(fileTree("libs"))
+	compileOnly("io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT")
+//	compileOnly(fileTree("libs"))
+	compileOnly("me.matin:mcore")
+	compileOnly("com.ssomar:score")
 	compileOnly("com.nexomc:nexo:1.4.0")
 	compileOnly("io.lumine:Mythic-Dist:5.8.0")
 	

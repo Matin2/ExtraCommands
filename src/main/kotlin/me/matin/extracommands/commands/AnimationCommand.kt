@@ -5,7 +5,6 @@ import me.matin.mcore.libs.commandapi.arguments.IntegerArgument
 import me.matin.mcore.libs.commandapi.arguments.MultiLiteralArgument
 import me.matin.mcore.libs.commandapi.arguments.PlayerArgument
 import me.matin.mcore.libs.commandapi.executors.CommandExecutor
-import me.matin.mcore.libs.commandapi.kotlindsl.getValue
 import me.matin.mcore.managers.PacketManager
 import org.bukkit.entity.Player
 import org.bukkit.inventory.EquipmentSlot
@@ -19,8 +18,8 @@ object AnimationCommand {
 			MultiLiteralArgument("hand", "mainhand", "offhand")
 		)
 		.executes(CommandExecutor { _, args ->
-			val player: Player by args
-			val hand: String by args
+			val player = args["player"] as Player
+			val hand = args["hand"] as String
 			player.swingHand(if (hand.equals("mainhand", true)) EquipmentSlot.HAND else EquipmentSlot.OFF_HAND)
 		})
 	
@@ -28,8 +27,8 @@ object AnimationCommand {
 		.withArguments(PlayerArgument("player"))
 		.withOptionalArguments(IntegerArgument("model", 1))
 		.executes(CommandExecutor { _, args ->
-			val player: Player by args
-			val model: Int? by args
+			val player = args["player"] as Player
+			val model = args["model"] as? Int
 			PacketManager.showTotem(player, model ?: 0)
 		})
 	

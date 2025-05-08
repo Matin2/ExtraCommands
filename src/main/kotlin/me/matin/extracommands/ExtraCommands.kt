@@ -12,7 +12,7 @@ import org.bukkit.plugin.java.JavaPlugin
 class ExtraCommands: JavaPlugin() {
 	
 	private val hooksManager = HooksManager(
-		instance,
+		this,
 		Hook("MCore", true),
 		Hook("SCore", false),
 		NexoHook,
