@@ -13,7 +13,7 @@ import org.bukkit.inventory.EquipmentSlot
 import java.util.concurrent.CompletableFuture
 
 @Suppress("UNCHECKED_CAST")
-class AnimationCommand(val scope: CoroutineScope): ExtraCommand {
+class AnimationCommand(val scope: CoroutineScope) : ExtraCommand {
 	
 	private fun swingHandCommand() = subcommand("swinghand") {
 		asyncPlayerProfileArgument("players")

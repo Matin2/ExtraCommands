@@ -8,7 +8,7 @@ import me.matin.mcore.managers.plugin.KotlinPlugin
 lateinit var extraCommands: ExtraCommands private set
 inline val dispatchers get() = extraCommands.dispatchers
 
-class ExtraCommands: KotlinPlugin() {
+class ExtraCommands : KotlinPlugin() {
 	
 	lateinit var hooks: Hooks
 	lateinit var commandManager: CommandManager

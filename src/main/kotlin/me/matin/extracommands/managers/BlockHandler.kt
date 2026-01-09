@@ -29,7 +29,7 @@ interface BlockHandler {
 		placeBlock(id, location, location.block.direction ?: return@CommandConfig)
 	}
 	
-	companion object: MutableMap<String, BlockHandler> by mutableMapOf("minecraft" to vanillaBlockHandler)
+	companion object : MutableMap<String, BlockHandler> by mutableMapOf("minecraft" to vanillaBlockHandler)
 }
 
 enum class Direction(internal val blockFace: BlockFace?, internal val axis: Axis?) {
@@ -45,7 +45,7 @@ enum class Direction(internal val blockFace: BlockFace?, internal val axis: Axis
 }
 
 val vanillaBlockHandler
-	get() = object: BlockHandler {
+	get() = object : BlockHandler {
 		override val priority: Int get() = 0
 		
 		override fun allIDs() =

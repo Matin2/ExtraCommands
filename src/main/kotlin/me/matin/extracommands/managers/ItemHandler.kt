@@ -27,11 +27,11 @@ interface ItemHandler {
 		getItem(id, amount)
 	}
 	
-	companion object: MutableMap<String, ItemHandler> by mutableMapOf("minecraft" to vanillaItemHandler)
+	companion object : MutableMap<String, ItemHandler> by mutableMapOf("minecraft" to vanillaItemHandler)
 }
 
 internal val vanillaItemHandler
-	get() = object: ItemHandler {
+	get() = object : ItemHandler {
 		override val priority: Int get() = 0
 		
 		override fun allIDs() =
@@ -41,7 +41,7 @@ internal val vanillaItemHandler
 			Material.getMaterial(id.uppercase())?.let { ItemStack.of(it) } ?: ItemStack.empty()
 	}
 internal val nexoItemHandler
-	get() = object: ItemHandler {
+	get() = object : ItemHandler {
 		override val priority: Int get() = 1
 		
 		override fun allIDs() = NexoItems.unexcludedItemNames().asSequence().map { it.lowercase() }
@@ -51,7 +51,7 @@ internal val nexoItemHandler
 			else ItemStack.empty()
 	}
 internal val executableItemHandler
-	get() = object: ItemHandler {
+	get() = object : ItemHandler {
 		private val manager: ExecutableItemsManagerInterface = ExecutableItemsAPI.getExecutableItemsManager()
 		override val priority: Int get() = 2
 		
@@ -76,7 +76,7 @@ internal val executableItemHandler
 		}
 	}
 internal val mythicItemHandler
-	get() = object: ItemHandler {
+	get() = object : ItemHandler {
 		private val itemManager: ItemExecutor = MythicBukkit.inst().itemManager
 		override val priority: Int get() = 3
 		

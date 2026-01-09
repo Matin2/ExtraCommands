@@ -19,7 +19,7 @@ import org.bukkit.block.BlockFace
 import org.bukkit.inventory.ItemStack
 
 @Suppress("UNCHECKED_CAST")
-class DropCommand: ExtraCommand {
+class DropCommand : ExtraCommand {
 	
 	private fun ItemHandler.dropCommand(name: String): CommandAPICommand = subcommand(name) {
 		stringArgument("id") {

@@ -5,18 +5,18 @@ api-version: '1.20'
 prefix: ExtraCommands
 description: Plugin that adds some extra commands to your server.
 libraries:
-- org.jetbrains.kotlin:kotlin-stdlib:${kotlin}
-- org.jetbrains.kotlin:kotlin-reflect:${kotlin}
-- org.jetbrains.kotlinx:kotlinx-coroutines-core:${coroutines}
-- org.jetbrains.kotlinx:kotlinx-serialization-json:${serialization}
+  - org.jetbrains.kotlin:kotlin-stdlib:${kotlin}
+  - org.jetbrains.kotlin:kotlin-reflect:${kotlin}
+  - org.jetbrains.kotlinx:kotlinx-coroutines-core:${coroutines}
+  - org.jetbrains.kotlinx:kotlinx-serialization-json:${serialization}
 depend:
-- MCore
-- CommandAPI
+  - MCore
+  - CommandAPI
 softdepend:
-- Nexo
-- MythicMobs
-- ExecutableItems
-- SCore
+  - Nexo
+  - MythicMobs
+  - ExecutableItems
+  - SCore
 permissions:
   extracommands.*:
     description: "Permission to use all of the plugin's commands."

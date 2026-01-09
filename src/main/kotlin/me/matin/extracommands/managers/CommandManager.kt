@@ -54,5 +54,5 @@ data class CommandConfig<T>(
 	constructor(
 		vararg arguments: Argument<*>,
 		action: (CommandSender, CommandArguments) -> T,
-	): this(arguments.toMutableList(), action)
+	) : this(arguments.toMutableList(), action)
 }

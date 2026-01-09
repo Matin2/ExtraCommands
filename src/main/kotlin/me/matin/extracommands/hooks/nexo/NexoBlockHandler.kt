@@ -8,7 +8,7 @@ import org.bukkit.Location
 import org.bukkit.block.Block
 
 val nexoBlockHandler
-	get() = object: BlockHandler {
+	get() = object : BlockHandler {
 		override val priority: Int get() = 1
 		
 		override fun allIDs() = NexoBlocks.blockIDs().asSequence().map { it.lowercase() }

@@ -11,7 +11,7 @@ import me.matin.extracommands.extraCommands
 import me.matin.extracommands.managers.BlockHandler
 import me.matin.extracommands.managers.ExtraCommand
 
-class BlockCommand: ExtraCommand {
+class BlockCommand : ExtraCommand {
 	
 	private fun BlockHandler.placeCommand(name: String): CommandAPICommand = subcommand(name) {
 		stringArgument("id") {

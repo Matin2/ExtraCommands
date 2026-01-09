@@ -14,7 +14,7 @@ import me.matin.extracommands.managers.ExtraCommand
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
 
-class ModifyCommand(val scope: CoroutineScope): ExtraCommand {
+class ModifyCommand(val scope: CoroutineScope) : ExtraCommand {
 	
 	val equipmentSlots: Map<String, Int>
 		get() = mapOf(
