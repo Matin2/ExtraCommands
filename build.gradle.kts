@@ -1,7 +1,10 @@
 import org.jetbrains.kotlin.gradle.internal.config.LanguageFeature
 
 plugins {
-	kotlin("jvm") version "2.1.20"
+	alias(libs.plugins.kotlin.jvm)
+	alias(libs.plugins.kotlin.serialization)
+	`version-catalog`
+	idea
 }
 
 group = "me.matin"
@@ -18,38 +21,43 @@ repositories {
 }
 
 dependencies {
-	compileOnly("io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT")
-//	compileOnly(fileTree("libs"))
-	compileOnly("me.matin:mcore")
-	compileOnly("com.ssomar:score")
-	compileOnly("com.nexomc:nexo:1.4.0")
-	compileOnly("io.lumine:Mythic-Dist:5.8.0")
+	compileOnly(fileTree("libs"))
+	compileOnly(libs.paper)
+	compileOnly(libs.nexo)
+	compileOnly(libs.mythic)
+	compileOnly(libs.commandapi.core)
+	implementation(libs.commandapi.kotlin)
 	
 	compileOnly(kotlin("stdlib"))
 	compileOnly(kotlin("reflect"))
+	compileOnly(libs.bundles.kotlinx)
 }
-
-val kotlinVersion = "2.1.20"
 val javaVersion = 21
 
 tasks.processResources {
-	val ver = "version" to version.toString().replaceAfter('-', "SNAPSHOT")
-	val kotlinVer = "kotlin_version" to kotlinVersion
-	inputs.properties(ver, kotlinVer)
+	val versions = mapOf(
+		"version" to version.toString().replaceAfter('-', "SNAPSHOT"),
+		"kotlin" to libs.versions.kotlin.get(),
+		"coroutines" to libs.versions.kotlinx.coroutines.get(),
+		"serialization" to libs.versions.kotlinx.serialization.get(),
+	)
+	inputs.properties(versions)
 	filteringCharset = "UTF-8"
-	filesMatching("plugin.yml") { expand(ver, kotlinVer) }
+	filesMatching("plugin.yml") { expand(versions) }
 }
 
-tasks.withType<JavaCompile> {
+tasks.compileJava {
     options.encoding = "UTF-8"
     options.release.set(javaVersion)
 }
 
+tasks.jar { manifest { attributes["paperweight-mappings-namespace"] = "mojang" } }
+
 kotlin {
     jvmToolchain(javaVersion)
 	val features = setOf(
-		LanguageFeature.WhenGuards,
-		LanguageFeature.BreakContinueInInlineLambdas
+		LanguageFeature.ExplicitBackingFields,
+		LanguageFeature.ContextParameters
 	)
 	compilerOptions {
 		sourceSets.all { features.forEach { languageSettings.enableLanguageFeature(it.name) } }

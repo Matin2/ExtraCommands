@@ -1,44 +1,49 @@
 package me.matin.extracommands.managers
 
+import dev.jorel.commandapi.CommandAPI
+import dev.jorel.commandapi.CommandAPICommand
+import dev.jorel.commandapi.arguments.Argument
+import dev.jorel.commandapi.executors.CommandArguments
+import dev.jorel.commandapi.kotlindsl.subcommand
+import me.matin.extracommands.ExtraCommands
 import me.matin.extracommands.commands.AnimationCommand
 import me.matin.extracommands.commands.BlockCommand
 import me.matin.extracommands.commands.DropCommand
 import me.matin.extracommands.commands.ModifyCommand
-import me.matin.mcore.libs.commandapi.CommandAPI
-import me.matin.mcore.libs.commandapi.CommandAPICommand
-import me.matin.mcore.libs.commandapi.arguments.Argument
-import me.matin.mcore.libs.commandapi.executors.CommandArguments
+import me.matin.extracommands.extraCommands
 import org.bukkit.command.CommandSender
-import org.bukkit.plugin.Plugin
 
-object CommandManager {
+class CommandManager(extraCommands: ExtraCommands) {
 	
-	private fun getCommands(): ArrayList<CommandAPICommand> = arrayListOf(
-		AnimationCommand.command(),
-		BlockCommand.command(),
-		DropCommand.command(),
-		ModifyCommand.command()
-	)
-	
-	private fun mainCommand() = CommandAPICommand("extracommands")
-		.withAliases("lockp", "lprotect")
-		.withSubcommands(*getCommands().toTypedArray())
-	
-	@JvmStatic
-	fun registerAll(plugin: Plugin) {
-		plugin.logger.info("Registering commands...")
-		mainCommand().register(mainCommand().name)
-		getCommands().forEach { it.register(mainCommand().name) }
-		plugin.logger.info("Commands got registered.")
+	private val commands = listOf(
+		AnimationCommand(extraCommands),
+		BlockCommand(),
+		DropCommand(),
+		ModifyCommand(extraCommands)
+	).map { it.getCommand() }
+	private val mainCommand = subcommand("extracommands") {
+		withAliases("lockp", "lprotect")
+		subcommands = commands
 	}
 	
-	@JvmStatic
-	fun unregisterAll(plugin: Plugin) {
-		plugin.logger.info("Unregistering commands...")
-		CommandAPI.unregister(mainCommand().name)
-		getCommands().forEach { CommandAPI.unregister(it.name) }
-		plugin.logger.info("Commands got unregistered.")
+	fun registerCommands() {
+		extraCommands.logger.info("Registering commands...")
+		mainCommand.register(mainCommand.name)
+		commands.forEach { it.register(mainCommand.name) }
+		extraCommands.logger.info("Commands got registered.")
 	}
+	
+	fun unregisterCommands() {
+		extraCommands.logger.info("Registering commands...")
+		CommandAPI.unregister(mainCommand.name, true)
+		commands.forEach { CommandAPI.unregister(it.name) }
+		extraCommands.logger.info("Commands got registered.")
+	}
+}
+
+interface ExtraCommand {
+	
+	fun getCommand(): CommandAPICommand
 }
 
 data class CommandConfig<T>(

@@ -4,11 +4,14 @@ main: me.matin.extracommands.ExtraCommands
 api-version: '1.20'
 prefix: ExtraCommands
 description: Plugin that adds some extra commands to your server.
-#libraries:
-#- "org.jetbrains.kotlin:kotlin-stdlib:2.1.10"
-#- "org.jetbrains.kotlin:kotlin-reflect:2.1.10"
+libraries:
+- org.jetbrains.kotlin:kotlin-stdlib:${kotlin}
+- org.jetbrains.kotlin:kotlin-reflect:${kotlin}
+- org.jetbrains.kotlinx:kotlinx-coroutines-core:${coroutines}
+- org.jetbrains.kotlinx:kotlinx-serialization-json:${serialization}
 depend:
 - MCore
+- CommandAPI
 softdepend:
 - Nexo
 - MythicMobs

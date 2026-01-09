@@ -1,40 +1,52 @@
 package me.matin.extracommands.commands
 
-import me.matin.mcore.libs.commandapi.CommandAPICommand
-import me.matin.mcore.libs.commandapi.arguments.IntegerArgument
-import me.matin.mcore.libs.commandapi.arguments.MultiLiteralArgument
-import me.matin.mcore.libs.commandapi.arguments.PlayerArgument
-import me.matin.mcore.libs.commandapi.executors.CommandExecutor
-import me.matin.mcore.managers.PacketManager
+import dev.jorel.commandapi.kotlindsl.*
+import io.papermc.paper.datacomponent.item.CustomModelData
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.future.asDeferred
+import kotlinx.coroutines.launch
+import me.matin.extracommands.dispatchers
+import me.matin.extracommands.managers.ExtraCommand
+import me.matin.mcore.managers.PacketManager.showTotem
 import org.bukkit.entity.Player
 import org.bukkit.inventory.EquipmentSlot
+import java.util.concurrent.CompletableFuture
 
 @Suppress("UNCHECKED_CAST")
-object AnimationCommand {
+class AnimationCommand(val scope: CoroutineScope): ExtraCommand {
 	
-	private fun swingHandCommand(): CommandAPICommand = CommandAPICommand("swinghand")
-		.withArguments(
-			PlayerArgument("player"),
-			MultiLiteralArgument("hand", "mainhand", "offhand")
-		)
-		.executes(CommandExecutor { _, args ->
-			val player = args["player"] as Player
-			val hand = args["hand"] as String
-			player.swingHand(if (hand.equals("mainhand", true)) EquipmentSlot.HAND else EquipmentSlot.OFF_HAND)
-		})
+	private fun swingHandCommand() = subcommand("swinghand") {
+		asyncPlayerProfileArgument("players")
+		multiLiteralArgument("hand", "mainhand", "offhand")
+		anyExecutor { _, args ->
+			val players: CompletableFuture<List<Player>> by args
+			val hand: String by args
+			scope.launch(dispatchers.async) {
+				players.asDeferred().await().forEach {
+					it.swingHand(if (hand.equals("mainhand", true)) EquipmentSlot.HAND else EquipmentSlot.OFF_HAND)
+				}
+			}
+		}
+	}
 	
-	private fun totemCommand(): CommandAPICommand = CommandAPICommand("showtotem")
-		.withArguments(PlayerArgument("player"))
-		.withOptionalArguments(IntegerArgument("model", 1))
-		.executes(CommandExecutor { _, args ->
-			val player = args["player"] as Player
-			val model = args["model"] as? Int
-			PacketManager.showTotem(player, model ?: 0)
-		})
+	@Suppress("UnstableApiUsage")
+	private fun totemCommand() = subcommand("showtotem") {
+		asyncPlayerProfileArgument("players")
+		integerArgument("model", 1, optional = true)
+		anyExecutor { _, args ->
+			val players: CompletableFuture<List<Player>> by args
+			val modelID: Int? by args
+			scope.launch(dispatchers.async) {
+				val model = modelID?.run { CustomModelData.customModelData().addFloat(toFloat()).build() }
+				players.asDeferred().await().forEach { it.showTotem(model) }
+			}
+		}
+	}
 	
-	@JvmStatic
-	fun command(): CommandAPICommand = CommandAPICommand("animation")
-		.withFullDescription("Play certain animations for someone.")
-		.withPermission("me.matin.extracommands.animation")
-		.withSubcommands(totemCommand(), swingHandCommand())
+	override fun getCommand() = subcommand("animation") {
+		withFullDescription("Play certain animations for someone.")
+		withPermission("me.matin.extracommands.animation")
+		subcommand(totemCommand())
+		subcommand(swingHandCommand())
+	}
 }

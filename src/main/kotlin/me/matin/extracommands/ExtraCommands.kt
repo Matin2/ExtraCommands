@@ -1,40 +1,29 @@
 package me.matin.extracommands
 
-import me.matin.extracommands.hooks.ExecutableItemsHook
-import me.matin.extracommands.hooks.MythicHook
-import me.matin.extracommands.hooks.NexoHook
+import kotlinx.coroutines.launch
+import me.matin.extracommands.hooks.Hooks
 import me.matin.extracommands.managers.CommandManager
-import me.matin.mcore.managers.hook.Hook
-import me.matin.mcore.managers.hook.HooksManager
-import org.bukkit.plugin.java.JavaPlugin
+import me.matin.mcore.managers.plugin.KotlinPlugin
 
-@Suppress("unused")
-class ExtraCommands: JavaPlugin() {
+lateinit var extraCommands: ExtraCommands private set
+inline val dispatchers get() = extraCommands.dispatchers
+
+class ExtraCommands: KotlinPlugin() {
 	
-	private val hooksManager = HooksManager(
-		this,
-		Hook("MCore", true),
-		Hook("SCore", false),
-		NexoHook,
-		MythicHook,
-		ExecutableItemsHook
-	)
+	lateinit var hooks: Hooks
+	lateinit var commandManager: CommandManager
 	
 	override fun onEnable() {
-		instance = this
-		hooksManager.manage()
-		CommandManager.registerAll(this)
+		extraCommands = this
+		super.onEnable()
+		hooks = Hooks(hooksHandler).apply { launch(dispatchers.async) { init() } }
+		commandManager = CommandManager(this).apply(CommandManager::registerCommands)
 		logger.info("Plugin enabled.")
 	}
 	
 	override fun onDisable() {
-		CommandManager.unregisterAll(this)
+		super.onDisable()
+		commandManager.unregisterCommands()
 		logger.info("Plugin disabled.")
-	}
-	
-	companion object {
-		
-		lateinit var instance: ExtraCommands
-			private set
 	}
 }

@@ -1,20 +1,24 @@
 package me.matin.extracommands.commands
 
-import me.matin.mcore.libs.commandapi.CommandAPICommand
-import me.matin.mcore.libs.commandapi.IStringTooltip
-import me.matin.mcore.libs.commandapi.StringTooltip
-import me.matin.mcore.libs.commandapi.SuggestionInfo
-import me.matin.mcore.libs.commandapi.arguments.*
-import me.matin.mcore.libs.commandapi.executors.CommandExecutor
-import org.bukkit.command.CommandSender
+import dev.jorel.commandapi.CommandAPICommand
+import dev.jorel.commandapi.arguments.ArgumentSuggestions
+import dev.jorel.commandapi.arguments.CustomArgument
+import dev.jorel.commandapi.arguments.StringArgument
+import dev.jorel.commandapi.kotlindsl.*
+import io.papermc.paper.datacomponent.DataComponentTypes
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.async
+import kotlinx.coroutines.future.asCompletableFuture
+import me.matin.extracommands.dispatchers
+import me.matin.extracommands.managers.ExtraCommand
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
-import org.bukkit.inventory.meta.Damageable
 
-object ModifyCommand {
+class ModifyCommand(val scope: CoroutineScope): ExtraCommand {
 	
 	val equipmentSlots: Map<String, Int>
 		get() = mapOf(
+			"mainhand" to -1,
 			"offhand" to 40,
 			"helmet" to 36,
 			"chestplate" to 37,
@@ -22,67 +26,76 @@ object ModifyCommand {
 			"boots" to 39
 		)
 	
-	@JvmStatic
-	fun command(): CommandAPICommand = CommandAPICommand("modifyitem")
-		.withAliases("modify")
-		.withFullDescription("Modify durability/amount of an item in a player's inventory.")
-		.withPermission("me.matin.extracommands.modify")
-		.withArguments(
-			MultiLiteralArgument("type", "amount", "durability"),
-			PlayerArgument("player"),
-			StringArgument("slots").replaceSuggestions(ArgumentSuggestions.stringsWithTooltipsCollection { info ->
-				buildList {
-					val player = info.previousArgs["player"] as Player
-					addSuggestion("mainhand", player.inventory.heldItemSlot, info)
-					equipmentSlots.forEach { addSuggestion(it.key, it.value, info) }
+	@Throws(CustomArgument.CustomArgumentException::class)
+	fun CommandAPICommand.slotsArgument(
+		nodeName: String,
+		delimiters: Char = ',',
+		optional: Boolean = false,
+	) = CustomArgument(StringArgument(nodeName)) { info ->
+		val exception = CustomArgument.CustomArgumentException.fromString("Invalid slots node")
+		val list = info.input.split(delimiters).map { (equipmentSlots[it] ?: it.toIntOrNull()) ?: throw exception }
+		Slots(list)
+	}.setOptional(optional).replaceSuggestions(ArgumentSuggestions.stringCollectionAsync { info ->
+		scope.async(dispatchers.async) {
+			buildList {
+				equipmentSlots.keys.forEach { name ->
+					val suggestion = when {
+						name in info.currentArg -> return@forEach
+						info.currentArg.isBlank() -> name
+						info.currentArg.endsWith(",") -> "${info.currentArg}$name"
+						else -> "${info.currentArg},$name"
+					}
+					add(suggestion)
 				}
-			}),
-			MultiLiteralArgument("modification", "set", "add", "take"),
-			IntegerArgument("amount", 1),
-		)
-		.executes(CommandExecutor { _, args ->
-			val player = args["player"] as Player
-			val amount = args["amount"] as Int
-			val modification = Modify.Type.valueOf((args["modification"] as String).uppercase())
-			(args["slots"] as String).split('-').mapNotNull { it.toIntOrNull() ?: equipmentSlot(player, it) }.forEach {
-				Modify.valueOf((args["type"] as String).uppercase()).modify(player, it, amount, modification)
 			}
-		})
+		}.asCompletableFuture()
+	}).let { argument(it) }
 	
-	fun MutableList<IStringTooltip>.addSuggestion(name: String, slot: Int, info: SuggestionInfo<CommandSender>) {
-		val suggestion = when {
-			name in info.currentArg -> return
-			info.currentArg.isBlank() -> name
-			info.currentArg.endsWith("-") -> "${info.currentArg}$name"
-			else -> "${info.currentArg}-$name"
+	override fun getCommand() = subcommand("modifyitem") {
+		aliases += "modify"
+		withFullDescription("Modify durability/amount of an item in a player's inventory.")
+		withPermission("me.matin.extracommands.modify")
+		multiLiteralArgument("type", "amount", "durability")
+		entitySelectorArgumentOnePlayer("player")
+		slotsArgument("slots")
+		multiLiteralArgument("modification", "set", "add", "take")
+		integerArgument("amount", 1)
+		anyExecutor { _, args ->
+			val player: Player by args
+			val amount: Int by args
+			val slots: Slots by args
+			val modify = Modify.valueOf((args["type"] as String).uppercase())
+			val modifyType = Modify.Type.valueOf((args["modification"] as String).uppercase())
+			slots[player].forEach { modify.modify(player, it, amount, modifyType) }
 		}
-		add(StringTooltip.ofString(suggestion, "slot: $slot"))
 	}
 	
-	private fun equipmentSlot(player: Player, slot: String) = when (slot) {
-		"mainhand" -> player.inventory.heldItemSlot
-		else -> equipmentSlots[slot]
+	@JvmInline
+	value class Slots(private val slots: List<Int>) {
+		
+		operator fun get(player: Player) = slots.map { if (it == -1) player.inventory.heldItemSlot else it }.toSet()
 	}
 }
 
-enum class Modify(val action: ItemStack.(Int, Type) -> Unit) {
-	AMOUNT({ newAmount, type ->
-		type.modifyAmount(this, newAmount)
-		amount.coerceAtMost(itemMeta.maxStackSize)
+@Suppress("UnstableApiUsage")
+enum class Modify(val action: (item: ItemStack, amount: Int, modifyType: Type) -> Unit) {
+	
+	AMOUNT({ item, amount, modifyType ->
+		val maxStackSize = item.getData(DataComponentTypes.MAX_STACK_SIZE)!!
+		item.amount = modifyType.newAmount(item, amount).coerceAtMost(maxStackSize)
 	}),
-	DURABILITY({ amount, type ->
-		(itemMeta as? Damageable)?.takeIf { it.hasMaxDamage() }?.apply {
-			type.modifyDurability(this, amount)
-			damage.coerceAtMost(maxDamage)
-		}?.let { run { itemMeta = it } }
+	DURABILITY(action@{ item, amount, modifyType ->
+		val damage = item.getData(DataComponentTypes.DAMAGE) ?: return@action
+		val maxDamage = item.getData(DataComponentTypes.MAX_DAMAGE) ?: return@action
+		item.setData(DataComponentTypes.DAMAGE, modifyType.newDurability(damage to maxDamage, amount))
 	});
 	
 	fun modify(player: Player, slot: Int, amount: Int, type: Type) =
-		player.inventory.getItem(slot)?.action(amount, type) ?: Unit
+		player.inventory.getItem(slot)?.let { action(it, amount, type) } ?: Unit
 	
-	enum class Type(val modifyAmount: ItemStack.(Int) -> Unit, val modifyDurability: Damageable.(Int) -> Unit) {
-		SET({ amount = it }, { damage = maxDamage - it }),
-		ADD({ amount += it }, { damage += it }),
-		TAKE({ amount -= it }, { damage -= it });
+	enum class Type(val newAmount: ItemStack.(Int) -> Int, val newDurability: Pair<Int, Int>.(Int) -> Int) {
+		SET({ it }, { second - it }),
+		ADD({ amount + it }, { first + it }),
+		TAKE({ amount - it }, { first - it });
 	}
 }
