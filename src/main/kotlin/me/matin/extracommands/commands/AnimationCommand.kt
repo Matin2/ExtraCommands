@@ -3,9 +3,9 @@ package me.matin.extracommands.commands
 import dev.jorel.commandapi.kotlindsl.*
 import io.papermc.paper.datacomponent.item.CustomModelData
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.future.asDeferred
 import kotlinx.coroutines.launch
-import me.matin.extracommands.dispatchers
 import me.matin.extracommands.managers.ExtraCommand
 import me.matin.mcore.managers.PacketManager.showTotem
 import org.bukkit.entity.Player
@@ -13,7 +13,7 @@ import org.bukkit.inventory.EquipmentSlot
 import java.util.concurrent.CompletableFuture
 
 @Suppress("UNCHECKED_CAST")
-class AnimationCommand(val scope: CoroutineScope) : ExtraCommand {
+class AnimationCommand(private val scope: CoroutineScope) : ExtraCommand {
 	
 	private fun swingHandCommand() = subcommand("swinghand") {
 		asyncPlayerProfileArgument("players")
@@ -21,7 +21,7 @@ class AnimationCommand(val scope: CoroutineScope) : ExtraCommand {
 		anyExecutor { _, args ->
 			val players: CompletableFuture<List<Player>> by args
 			val hand: String by args
-			scope.launch(dispatchers.async) {
+			scope.launch(Dispatchers.Default) {
 				players.asDeferred().await().forEach {
 					it.swingHand(if (hand.equals("mainhand", true)) EquipmentSlot.HAND else EquipmentSlot.OFF_HAND)
 				}
@@ -36,7 +36,7 @@ class AnimationCommand(val scope: CoroutineScope) : ExtraCommand {
 		anyExecutor { _, args ->
 			val players: CompletableFuture<List<Player>> by args
 			val modelID: Int? by args
-			scope.launch(dispatchers.async) {
+			scope.launch(Dispatchers.Default) {
 				val model = modelID?.run { CustomModelData.customModelData().addFloat(toFloat()).build() }
 				players.asDeferred().await().forEach { it.showTotem(model) }
 			}

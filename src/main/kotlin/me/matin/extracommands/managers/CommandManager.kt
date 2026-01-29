@@ -10,17 +10,17 @@ import me.matin.extracommands.commands.AnimationCommand
 import me.matin.extracommands.commands.BlockCommand
 import me.matin.extracommands.commands.DropCommand
 import me.matin.extracommands.commands.ModifyCommand
-import me.matin.extracommands.extraCommands
 import org.bukkit.command.CommandSender
 
-class CommandManager(extraCommands: ExtraCommands) {
+class CommandManager(private val extraCommands: ExtraCommands) {
 	
 	private val commands = listOf(
-		AnimationCommand(extraCommands),
-		BlockCommand(),
-		DropCommand(),
-		ModifyCommand(extraCommands)
+		AnimationCommand(extraCommands.lifecycleScope),
+		BlockCommand(extraCommands.lifecycleScope),
+		DropCommand(extraCommands.lifecycleScope),
+		ModifyCommand(extraCommands.lifecycleScope)
 	).map { it.getCommand() }
+	
 	private val mainCommand = subcommand("extracommands") {
 		withAliases("lockp", "lprotect")
 		subcommands = commands

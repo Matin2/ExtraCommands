@@ -4,19 +4,19 @@ import dev.jorel.commandapi.CommandAPICommand
 import dev.jorel.commandapi.arguments.ArgumentSuggestions
 import dev.jorel.commandapi.arguments.LocationType
 import dev.jorel.commandapi.kotlindsl.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.future.asCompletableFuture
-import me.matin.extracommands.dispatchers
-import me.matin.extracommands.extraCommands
 import me.matin.extracommands.managers.BlockHandler
 import me.matin.extracommands.managers.ExtraCommand
 
-class BlockCommand : ExtraCommand {
+class BlockCommand(private val scope: CoroutineScope) : ExtraCommand {
 	
 	private fun BlockHandler.placeCommand(name: String): CommandAPICommand = subcommand(name) {
 		stringArgument("id") {
 			replaceSuggestions(ArgumentSuggestions.stringCollectionAsync {
-				extraCommands.async(dispatchers.async) { allIDs().toList() }.asCompletableFuture()
+				scope.async(Dispatchers.Default) { allIDs().toList() }.asCompletableFuture()
 			})
 		}
 		locationArgument("location", LocationType.BLOCK_POSITION)

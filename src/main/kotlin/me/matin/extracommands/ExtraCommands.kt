@@ -1,12 +1,10 @@
 package me.matin.extracommands
 
-import kotlinx.coroutines.launch
 import me.matin.extracommands.hooks.Hooks
 import me.matin.extracommands.managers.CommandManager
 import me.matin.mcore.managers.plugin.KotlinPlugin
 
-lateinit var extraCommands: ExtraCommands private set
-inline val dispatchers get() = extraCommands.dispatchers
+val extraCommands by KotlinPlugin.get<ExtraCommands>()
 
 class ExtraCommands : KotlinPlugin() {
 	
@@ -14,9 +12,8 @@ class ExtraCommands : KotlinPlugin() {
 	lateinit var commandManager: CommandManager
 	
 	override fun onEnable() {
-		extraCommands = this
 		super.onEnable()
-		hooks = Hooks(hooksHandler).apply { launch(dispatchers.async) { init() } }
+		hooks = Hooks(hooksHandler).apply(Hooks::init)
 		commandManager = CommandManager(this).apply(CommandManager::registerCommands)
 		logger.info("Plugin enabled.")
 	}

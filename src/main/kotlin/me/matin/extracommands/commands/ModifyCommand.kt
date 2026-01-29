@@ -7,14 +7,14 @@ import dev.jorel.commandapi.arguments.StringArgument
 import dev.jorel.commandapi.kotlindsl.*
 import io.papermc.paper.datacomponent.DataComponentTypes
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.future.asCompletableFuture
-import me.matin.extracommands.dispatchers
 import me.matin.extracommands.managers.ExtraCommand
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
 
-class ModifyCommand(val scope: CoroutineScope) : ExtraCommand {
+class ModifyCommand(private val scope: CoroutineScope) : ExtraCommand {
 	
 	val equipmentSlots: Map<String, Int>
 		get() = mapOf(
@@ -36,7 +36,7 @@ class ModifyCommand(val scope: CoroutineScope) : ExtraCommand {
 		val list = info.input.split(delimiters).map { (equipmentSlots[it] ?: it.toIntOrNull()) ?: throw exception }
 		Slots(list)
 	}.setOptional(optional).replaceSuggestions(ArgumentSuggestions.stringCollectionAsync { info ->
-		scope.async(dispatchers.async) {
+		scope.async(Dispatchers.Default) {
 			buildList {
 				equipmentSlots.keys.forEach { name ->
 					val suggestion = when {

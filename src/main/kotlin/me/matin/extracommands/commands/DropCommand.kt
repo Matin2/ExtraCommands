@@ -4,10 +4,10 @@ import dev.jorel.commandapi.CommandAPICommand
 import dev.jorel.commandapi.arguments.ArgumentSuggestions
 import dev.jorel.commandapi.arguments.LocationType
 import dev.jorel.commandapi.kotlindsl.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.future.asCompletableFuture
-import me.matin.extracommands.dispatchers
-import me.matin.extracommands.extraCommands
 import me.matin.extracommands.managers.ExtraCommand
 import me.matin.extracommands.managers.ItemHandler
 import me.matin.mcore.libs.nbtapi.NBT
@@ -19,12 +19,12 @@ import org.bukkit.block.BlockFace
 import org.bukkit.inventory.ItemStack
 
 @Suppress("UNCHECKED_CAST")
-class DropCommand : ExtraCommand {
+class DropCommand(private val scope: CoroutineScope) : ExtraCommand {
 	
 	private fun ItemHandler.dropCommand(name: String): CommandAPICommand = subcommand(name) {
 		stringArgument("id") {
 			replaceSuggestions(ArgumentSuggestions.stringCollectionAsync {
-				extraCommands.async(dispatchers.async) { allIDs().toList() }.asCompletableFuture()
+				scope.async(Dispatchers.Default) { allIDs().toList() }.asCompletableFuture()
 			})
 		}
 		integerArgument("amount", 1)
