@@ -9,7 +9,7 @@ import org.bukkit.block.BlockFace
 import org.bukkit.block.data.Directional
 import org.bukkit.block.data.Orientable
 
-val Block.direction: Direction? get() = BlockHandler.values.firstNotNullOfOrNull { it.direction(this) }
+val Block.direction: Direction? get() = BlockHandler.handlers.values.firstNotNullOfOrNull { it.direction(this) }
 
 interface BlockHandler {
 	
@@ -21,6 +21,8 @@ interface BlockHandler {
 	
 	fun placeBlock(id: String, location: Location, direction: Direction)
 	
+	fun enabled(): Boolean
+	
 	fun placeCommandConfig() = CommandConfig { _, args ->
 		val id = args["id"] as String
 		val location = args["location"] as Location
@@ -29,7 +31,9 @@ interface BlockHandler {
 		placeBlock(id, location, location.block.direction ?: return@CommandConfig)
 	}
 	
-	companion object : MutableMap<String, BlockHandler> by mutableMapOf("minecraft" to vanillaBlockHandler)
+	companion object {
+		val handlers = mutableMapOf("minecraft" to vanillaBlockHandler)
+	}
 }
 
 enum class Direction(internal val blockFace: BlockFace?, internal val axis: Axis?) {
@@ -68,4 +72,6 @@ val vanillaBlockHandler
 			}
 			location.block.blockData = data
 		}
+		
+		override fun enabled() = true
 	}

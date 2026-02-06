@@ -1,6 +1,7 @@
 package me.matin.extracommands.hooks.nexo
 
 import com.nexomc.nexo.api.NexoBlocks
+import me.matin.extracommands.extraCommands
 import me.matin.extracommands.hooks.nexo.block.*
 import me.matin.extracommands.managers.BlockHandler
 import me.matin.extracommands.managers.Direction
@@ -32,6 +33,8 @@ val nexoBlockHandler
 		override fun placeBlock(id: String, location: Location, direction: Direction) {
 			if (NexoBlocks.isCustomBlock(id)) NexoBlocks.place(getID(id, direction), location)
 		}
+		
+		override fun enabled(): Boolean = extraCommands.getOrNull()?.hooks?.nexo ?: false
 		
 		private fun getID(id: String, direction: Direction): String {
 			if (!NexoBlocks.isNexoNoteBlock(id)) return id

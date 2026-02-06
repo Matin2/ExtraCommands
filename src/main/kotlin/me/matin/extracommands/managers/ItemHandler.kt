@@ -8,6 +8,7 @@ import dev.jorel.commandapi.arguments.IntegerArgument
 import dev.jorel.commandapi.kotlindsl.getValue
 import io.lumine.mythic.bukkit.MythicBukkit
 import io.lumine.mythic.core.items.ItemExecutor
+import me.matin.extracommands.extraCommands
 import org.bukkit.Material
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
@@ -21,13 +22,17 @@ interface ItemHandler {
 	
 	fun getItem(id: String, amount: Int): ItemStack
 	
+	fun enabled(): Boolean
+	
 	fun dropCommandConfig() = CommandConfig { _, args ->
 		val id = args["id"] as String
 		val amount = args["amount"] as Int
 		getItem(id, amount)
 	}
 	
-	companion object : MutableMap<String, ItemHandler> by mutableMapOf("minecraft" to vanillaItemHandler)
+	companion object {
+		val handlers = mutableMapOf("minecraft" to vanillaItemHandler)
+	}
 }
 
 internal val vanillaItemHandler
@@ -39,6 +44,8 @@ internal val vanillaItemHandler
 		
 		override fun getItem(id: String, amount: Int) =
 			Material.getMaterial(id.uppercase())?.let { ItemStack.of(it) } ?: ItemStack.empty()
+		
+		override fun enabled() = true
 	}
 internal val nexoItemHandler
 	get() = object : ItemHandler {
@@ -49,6 +56,8 @@ internal val nexoItemHandler
 		override fun getItem(id: String, amount: Int) =
 			if (NexoItems.exists(id)) NexoItems.itemFromId(id)!!.setAmount(amount).build()
 			else ItemStack.empty()
+		
+		override fun enabled(): Boolean = extraCommands.getOrNull()?.hooks?.nexo ?: false
 	}
 internal val executableItemHandler
 	get() = object : ItemHandler {
@@ -61,6 +70,8 @@ internal val executableItemHandler
 			.map { it.lowercase() }
 		
 		override fun getItem(id: String, amount: Int) = ItemStack.empty()
+		
+		override fun enabled(): Boolean = extraCommands.getOrNull()?.hooks?.executableItems ?: false
 		
 		@Suppress("UNCHECKED_CAST")
 		override fun dropCommandConfig() = CommandConfig(
@@ -86,4 +97,6 @@ internal val mythicItemHandler
 		override fun getItem(id: String, amount: Int) =
 			if (itemManager.itemNames.contains(id)) itemManager.getItemStack(id, amount)!!
 			else ItemStack.empty()
+		
+		override fun enabled(): Boolean = extraCommands.getOrNull()?.hooks?.mythic ?: false
 	}

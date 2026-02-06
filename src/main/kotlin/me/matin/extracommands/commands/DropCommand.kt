@@ -22,6 +22,7 @@ import org.bukkit.inventory.ItemStack
 class DropCommand(private val scope: CoroutineScope) : ExtraCommand {
 	
 	private fun ItemHandler.dropCommand(name: String): CommandAPICommand = subcommand(name) {
+		withRequirement { enabled() }
 		stringArgument("id") {
 			replaceSuggestions(ArgumentSuggestions.stringCollectionAsync {
 				scope.async(Dispatchers.Default) { allIDs().toList() }.asCompletableFuture()
@@ -55,7 +56,7 @@ class DropCommand(private val scope: CoroutineScope) : ExtraCommand {
 		aliases += "drop"
 		withFullDescription("Drop item(s) at a location with some extra features.")
 		withPermission("me.matin.extracommands.drop")
-		subcommands = ItemHandler.toList()
+		subcommands = ItemHandler.handlers.toList()
 			.sortedBy { (_, handler) -> handler.priority }
 			.map { (name, handler) -> handler.dropCommand(name) }
 	}

@@ -14,6 +14,7 @@ import me.matin.extracommands.managers.ExtraCommand
 class BlockCommand(private val scope: CoroutineScope) : ExtraCommand {
 	
 	private fun BlockHandler.placeCommand(name: String): CommandAPICommand = subcommand(name) {
+		withRequirement { enabled() }
 		stringArgument("id") {
 			replaceSuggestions(ArgumentSuggestions.stringCollectionAsync {
 				scope.async(Dispatchers.Default) { allIDs().toList() }.asCompletableFuture()
@@ -29,7 +30,7 @@ class BlockCommand(private val scope: CoroutineScope) : ExtraCommand {
 		aliases += "block"
 		withFullDescription("Change a block at a location to another block with directions support.")
 		withPermission("me.matin.extracommands.block")
-		subcommands = BlockHandler.toList()
+		subcommands = BlockHandler.handlers.toList()
 			.sortedBy { (_, handler) -> handler.priority }
 			.map { (name, handler) -> handler.placeCommand(name) }
 	}

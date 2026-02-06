@@ -26,14 +26,14 @@ class CommandManager(private val extraCommands: ExtraCommands) {
 		subcommands = commands
 	}
 	
-	fun registerCommands() {
+	init {
 		extraCommands.logger.info("Registering commands...")
 		mainCommand.register(mainCommand.name)
 		commands.forEach { it.register(mainCommand.name) }
 		extraCommands.logger.info("Commands got registered.")
 	}
 	
-	fun unregisterCommands() {
+	fun unregister() {
 		extraCommands.logger.info("Registering commands...")
 		CommandAPI.unregister(mainCommand.name, true)
 		commands.forEach { CommandAPI.unregister(it.name) }

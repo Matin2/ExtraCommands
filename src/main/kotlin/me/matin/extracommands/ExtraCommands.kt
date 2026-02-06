@@ -13,14 +13,14 @@ class ExtraCommands : KotlinPlugin() {
 	
 	override fun onEnable() {
 		super.onEnable()
-		hooks = Hooks(hooksHandler).apply(Hooks::init)
-		commandManager = CommandManager(this).apply(CommandManager::registerCommands)
+		hooks = Hooks(hooksHandler)
+		commandManager = CommandManager(this)
 		logger.info("Plugin enabled.")
 	}
 	
 	override fun onDisable() {
 		super.onDisable()
-		commandManager.unregisterCommands()
+		commandManager.unregister()
 		logger.info("Plugin disabled.")
 	}
 }
