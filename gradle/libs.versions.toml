@@ -26,5 +26,3 @@ kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", versi
 
 [bundles]
 kotlinx = ["kotlinx-coroutines", "kotlinx-serialization"]
-
-

@@ -11,13 +11,13 @@ group = "me.matin"
 version = "1.0"
 
 repositories {
-    mavenCentral()
-    gradlePluginPortal()
-    flatDir { dirs("libs") }
-    maven("https://repo.papermc.io/repository/maven-public/")
+	mavenCentral()
+	gradlePluginPortal()
+	flatDir { dirs("libs") }
+	maven("https://repo.papermc.io/repository/maven-public/")
 	maven("https://repo.nexomc.com/releases")
-    maven("https://mvn.lumine.io/repository/maven-public/")
-    maven("https://jitpack.io")
+	maven("https://mvn.lumine.io/repository/maven-public/")
+	maven("https://jitpack.io")
 }
 
 dependencies {
@@ -47,14 +47,14 @@ tasks.processResources {
 }
 
 tasks.compileJava {
-    options.encoding = "UTF-8"
-    options.release.set(javaVersion)
+	options.encoding = "UTF-8"
+	options.release.set(javaVersion)
 }
 
 tasks.jar { manifest { attributes["paperweight-mappings-namespace"] = "mojang" } }
 
 kotlin {
-    jvmToolchain(javaVersion)
+	jvmToolchain(javaVersion)
 	val features = setOf(
 		LanguageFeature.ExplicitBackingFields,
 		LanguageFeature.ContextParameters
