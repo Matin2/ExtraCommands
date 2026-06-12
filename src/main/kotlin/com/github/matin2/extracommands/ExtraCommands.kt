@@ -12,6 +12,7 @@ import com.github.matin2.mcore.managers.plugin.KotlinPlugin
 import org.koin.core.component.inject
 import org.koin.dsl.module
 import org.koin.dsl.onClose
+import org.koin.plugin.module.dsl.single
 
 class ExtraCommands : KotlinPlugin() {
 	
@@ -20,7 +21,7 @@ class ExtraCommands : KotlinPlugin() {
 	
 	override fun onEnable() {
 		enableKoin(module {
-			single<CommandHandler> { CommandHandler(get()) } onClose { it?.unregister() }
+			single<CommandHandler>() onClose { it?.unregister() }
 		})
 		handleHooks()
 		commandHandler.register()
