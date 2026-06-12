@@ -1,14 +1,14 @@
 name: ExtraCommands
 version: '${version}'
 main: com.github.matin2.extracommands.ExtraCommands
-api-version: '1.20'
+api-version: '26.1.2'
 prefix: ExtraCommands
 description: Plugin that adds some extra commands to your server.
 libraries:
-  - org.jetbrains.kotlin:kotlin-stdlib:${kotlin}
-  - org.jetbrains.kotlin:kotlin-reflect:${kotlin}
-  - org.jetbrains.kotlinx:kotlinx-coroutines-core:${coroutines}
-  - org.jetbrains.kotlinx:kotlinx-serialization-json:${serialization}
+  - 'org.jetbrains.kotlin:kotlin-stdlib:${kotlin}'
+  - 'org.jetbrains.kotlin:kotlin-reflect:${kotlin}'
+  - 'org.jetbrains.kotlinx:kotlinx-coroutines-core:${coroutines}'
+  - 'org.jetbrains.kotlinx:kotlinx-serialization-json:${serialization}'
 depend:
   - MCore
   - CommandAPI
