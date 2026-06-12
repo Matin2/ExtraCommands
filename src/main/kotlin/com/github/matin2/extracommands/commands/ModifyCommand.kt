@@ -1,5 +1,6 @@
-package me.matin.extracommands.commands
+package com.github.matin2.extracommands.commands
 
+import com.github.matin2.extracommands.handlers.ExtraCommand
 import dev.jorel.commandapi.CommandAPICommand
 import dev.jorel.commandapi.arguments.ArgumentSuggestions
 import dev.jorel.commandapi.arguments.CustomArgument
@@ -7,10 +8,7 @@ import dev.jorel.commandapi.arguments.StringArgument
 import dev.jorel.commandapi.kotlindsl.*
 import io.papermc.paper.datacomponent.DataComponentTypes
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.future.asCompletableFuture
-import me.matin.extracommands.managers.ExtraCommand
+import kotlinx.coroutines.future.future
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
 
@@ -36,7 +34,7 @@ class ModifyCommand(private val scope: CoroutineScope) : ExtraCommand {
 		val list = info.input.split(delimiters).map { (equipmentSlots[it] ?: it.toIntOrNull()) ?: throw exception }
 		Slots(list)
 	}.setOptional(optional).replaceSuggestions(ArgumentSuggestions.stringCollectionAsync { info ->
-		scope.async(Dispatchers.Default) {
+		scope.future {
 			buildList {
 				equipmentSlots.keys.forEach { name ->
 					val suggestion = when {
@@ -48,13 +46,13 @@ class ModifyCommand(private val scope: CoroutineScope) : ExtraCommand {
 					add(suggestion)
 				}
 			}
-		}.asCompletableFuture()
+		}
 	}).let { argument(it) }
 	
-	override fun getCommand() = subcommand("modifyitem") {
+	override fun command() = subcommand("modifyitem") {
 		aliases += "modify"
 		withFullDescription("Modify durability/amount of an item in a player's inventory.")
-		withPermission("me.matin.extracommands.modify")
+		withPermission("extracommands.modifyitem")
 		multiLiteralArgument("type", "amount", "durability")
 		entitySelectorArgumentOnePlayer("player")
 		slotsArgument("slots")

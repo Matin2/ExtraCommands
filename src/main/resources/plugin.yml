@@ -1,6 +1,6 @@
 name: ExtraCommands
 version: '${version}'
-main: me.matin.extracommands.ExtraCommands
+main: com.github.matin2.extracommands.ExtraCommands
 api-version: '1.20'
 prefix: ExtraCommands
 description: Plugin that adds some extra commands to your server.
@@ -19,18 +19,18 @@ softdepend:
   - SCore
 permissions:
   extracommands.*:
-    description: "Permission to use all of the plugin's commands."
+    description: "Permission to use all of ExtraCommands' commands."
     default: op
     children:
       extracommands.drop: true
       extracommands.modify: true
       extracommands.attack: true
       extracommands.block: true
-  extracommands.drop:
-    description: "Permission for the drop item command."
-  extracommands.modify:
-    description: "Permission for the modify item command."
-  extracommands.attack:
-    description: "Permission for the attack animation command."
-  extracommands.block:
-    description: "Permission for the block command."
+  extracommands.dropitem:
+    description: Permission for the dropitem command.
+  extracommands.modifyitem:
+    description: Permission for the modifyitem command.
+  extracommands.playtotem:
+    description: Permission for the playtotem command.
+  extracommands.changeblock:
+    description: Permission for the changeblock command.

@@ -1,30 +1,30 @@
-import org.jetbrains.kotlin.gradle.internal.config.LanguageFeature
-
 plugins {
 	alias(libs.plugins.kotlin.jvm)
+	alias(libs.plugins.kotlin.lombok)
 	alias(libs.plugins.kotlin.serialization)
+	alias(libs.plugins.koin)
 	`version-catalog`
 	idea
 }
 
-group = "me.matin"
-version = "1.0"
+group = "com.github.matin2"
+version = "1.0-dev"
 
 repositories {
+	mavenLocal()
 	mavenCentral()
 	gradlePluginPortal()
-	flatDir { dirs("libs") }
 	maven("https://repo.papermc.io/repository/maven-public/")
 	maven("https://repo.nexomc.com/releases")
 	maven("https://mvn.lumine.io/repository/maven-public/")
-	maven("https://jitpack.io")
 }
 
 dependencies {
-	compileOnly(fileTree("libs"))
 	compileOnly(libs.paper)
+	compileOnly(libs.mcore)
 	compileOnly(libs.nexo)
 	compileOnly(libs.mythic)
+	compileOnly(files("libs/Score.jar"))
 	compileOnly(libs.commandapi.core)
 	implementation(libs.commandapi.kotlin)
 	
@@ -32,34 +32,26 @@ dependencies {
 	compileOnly(kotlin("reflect"))
 	compileOnly(libs.bundles.kotlinx)
 }
-val javaVersion = 21
 
 tasks.processResources {
-	val versions = mapOf(
+	mapOf(
 		"version" to version.toString(),
 		"kotlin" to libs.versions.kotlin.get(),
 		"coroutines" to libs.versions.kotlinx.coroutines.get(),
-		"serialization" to libs.versions.kotlinx.serialization.get(),
-	)
-	inputs.properties(versions)
-	filteringCharset = "UTF-8"
-	filesMatching("plugin.yml") { expand(versions) }
+		"serialization" to libs.versions.kotlinx.serialization.get()
+	).let {
+		inputs.properties(it)
+		filteringCharset = "UTF-8"
+		filesMatching("plugin.yml") { expand(it) }
+	}
 }
-
-tasks.compileJava {
-	options.encoding = "UTF-8"
-	options.release.set(javaVersion)
-}
-
-tasks.jar { manifest { attributes["paperweight-mappings-namespace"] = "mojang" } }
 
 kotlin {
-	jvmToolchain(javaVersion)
-	val features = setOf(
-		LanguageFeature.ExplicitBackingFields,
-		LanguageFeature.ContextParameters
+	jvmToolchain(libs.versions.java.get().toInt())
+	compilerOptions.freeCompilerArgs.addAll(
+		"-Xexplicit-type-arguments",
+		"-Xcollection-literals",
+		"-Xcontext-sensitive-resolution",
+		"-Xname-based-destructuring=complete"
 	)
-	compilerOptions {
-		sourceSets.all { features.forEach { languageSettings.enableLanguageFeature(it.name) } }
-	}
 }
