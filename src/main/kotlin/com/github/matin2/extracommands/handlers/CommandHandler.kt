@@ -15,7 +15,7 @@ class CommandHandler(private val extraCommands: ExtraCommands) {
 		TotemCommand(),
 		BlockCommand(extraCommands),
 		DropCommand(extraCommands),
-		ModifyCommand(extraCommands)
+		ModifyCommand()
 	].map(ExtraCommand::command)
 	
 	private val mainCommand = subcommand("extracommands") {
