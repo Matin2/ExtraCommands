@@ -1,6 +1,5 @@
 [versions]
 java = "25"
-koin-plugin = "1.0.1"
 #kotlin
 kotlin = "2.4.0"
 kotlinx-coroutines = "1.11.0"
@@ -29,7 +28,6 @@ commandapi-kotlin = { module = "dev.jorel:commandapi-kotlin-paper", version.ref 
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-lombok = { id = "org.jetbrains.kotlin.plugin.lombok", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
-koin = { id = "io.insert-koin.compiler.plugin", version.ref = "koin-plugin" }
 
 [bundles]
 kotlinx = ["kotlinx-coroutines", "kotlinx-serialization"]
