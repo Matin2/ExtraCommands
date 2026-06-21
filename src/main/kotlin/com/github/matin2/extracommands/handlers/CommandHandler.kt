@@ -12,7 +12,7 @@ import dev.jorel.commandapi.kotlindsl.subcommand
 class CommandHandler(private val extraCommands: ExtraCommands) {
 	
 	private val commands = [
-		TotemCommand(extraCommands),
+		TotemCommand(),
 		BlockCommand(extraCommands),
 		DropCommand(extraCommands),
 		ModifyCommand(extraCommands)
