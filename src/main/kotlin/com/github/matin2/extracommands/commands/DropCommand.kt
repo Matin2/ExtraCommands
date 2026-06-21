@@ -1,7 +1,7 @@
 package com.github.matin2.extracommands.commands
 
 import com.github.matin2.extracommands.handlers.ExtraCommand
-import com.github.matin2.extracommands.handlers.item.itemHandlers
+import com.github.matin2.extracommands.handlers.item.ItemHandler
 import dev.jorel.commandapi.arguments.ArgumentSuggestions
 import dev.jorel.commandapi.kotlindsl.*
 import kotlinx.coroutines.CoroutineScope
@@ -22,7 +22,9 @@ class DropCommand(private val scope: CoroutineScope) : ExtraCommand {
 		withPermission("extracommands.dropitem")
 		namespacedKeyArgument("id") {
 			replaceSuggestions(ArgumentSuggestions.stringCollectionAsync {
-				scope.future { itemHandlers.flatMap { it.ids() }.map { it.asMinimalString() } }
+				scope.future {
+					ItemHandler.handlers.filter { it.enabled }.flatMap { it.ids() }.map { it.asMinimalString() }
+				}
 			})
 		}
 		integerArgument("amount", 1)
@@ -34,7 +36,7 @@ class DropCommand(private val scope: CoroutineScope) : ExtraCommand {
 		anyExecutor { _, args ->
 			val id: NamespacedKey by args
 			val amount: Int by args
-			val item = itemHandlers.find { it.namespace == id.namespace }
+			val item = ItemHandler.handlers.find { it.enabled && it.namespace == id.namespace }
 				?.getItem(id.key, amount)
 				?.takeIf { it.isEmpty } ?: return@anyExecutor
 			var location = args["location"] as Location

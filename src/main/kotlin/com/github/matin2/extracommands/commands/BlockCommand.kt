@@ -1,7 +1,7 @@
 package com.github.matin2.extracommands.commands
 
 import com.github.matin2.extracommands.handlers.ExtraCommand
-import com.github.matin2.extracommands.handlers.block.blockHandlers
+import com.github.matin2.extracommands.handlers.block.BlockHandler
 import dev.jorel.commandapi.arguments.ArgumentSuggestions
 import dev.jorel.commandapi.kotlindsl.*
 import kotlinx.coroutines.CoroutineScope
@@ -18,7 +18,9 @@ class BlockCommand(private val scope: CoroutineScope) : ExtraCommand {
 		withPermission("extracommands.changeblock")
 		namespacedKeyArgument("id") {
 			replaceSuggestions(ArgumentSuggestions.stringCollectionAsync {
-				scope.future { blockHandlers.flatMap { it.ids() }.map { it.asMinimalString() } }
+				scope.future {
+					BlockHandler.handlers.filter { it.enabled }.flatMap { it.ids() }.map { it.asMinimalString() }
+				}
 			})
 		}
 		locationArgument("location", BLOCK_POSITION)
@@ -27,11 +29,7 @@ class BlockCommand(private val scope: CoroutineScope) : ExtraCommand {
 			val id: NamespacedKey by args
 			val location: Location by args
 			location.world = args["world"] as World
-			blockHandlers.find { it.namespace == id.namespace }?.placeBlock(
-				id = id.key,
-				location = location,
-				direction = blockHandlers.firstNotNullOfOrNull { it.direction(location.block) }
-			)
+			BlockHandler.handlers.find { it.enabled && it.namespace == id.namespace }?.placeBlock(id.key, location)
 		}
 	}
 }

@@ -8,7 +8,7 @@ import org.bukkit.block.Block
 import org.bukkit.block.data.Directional
 import org.bukkit.block.data.Orientable
 
-class VanillaBlockHandler : BlockHandler("minecraft") {
+data object VanillaBlockHandler : BlockHandler("minecraft", true) {
 	
 	override fun ids(): List<NamespacedKey> = RegistryAccess.registryAccess()
 		.getRegistry(RegistryKey.BLOCK)
@@ -23,7 +23,7 @@ class VanillaBlockHandler : BlockHandler("minecraft") {
 	override fun placeBlock(id: String, location: Location, direction: Direction?) {
 		val data = RegistryAccess.registryAccess()
 			.getRegistry(RegistryKey.BLOCK)
-			.get(NamespacedKey("minecraft", id))
+			.get(NamespacedKey(namespace, id))
 			?.takeUnless { it.isAir }
 			?.createBlockData() ?: return
 		if (direction != null) when (data) {

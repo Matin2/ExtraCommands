@@ -13,7 +13,7 @@ import org.bukkit.block.Block
 import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.contract
 
-class NexoBlockHandler : BlockHandler("nexo") {
+data object NexoBlockHandler : BlockHandler("nexo") {
 	
 	override fun ids() = NexoBlocks.blockIDs().map { NamespacedKey(namespace, it.lowercase()) }
 	

@@ -4,7 +4,7 @@ import com.nexomc.nexo.api.NexoItems
 import org.bukkit.NamespacedKey
 import org.bukkit.inventory.ItemStack
 
-class NexoItemHandler : ItemHandler("nexo") {
+data object NexoItemHandler : ItemHandler("nexo") {
 	
 	override fun ids() = NexoItems.unexcludedItemNames().map { NamespacedKey(namespace, it.lowercase()) }
 	

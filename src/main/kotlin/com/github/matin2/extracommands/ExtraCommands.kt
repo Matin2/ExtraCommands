@@ -40,21 +40,21 @@ class ExtraCommands : KotlinPlugin() {
 		hooksHandler.handle("Nexo", false) {
 			requirement { it.pluginMeta.version == "1.4" }
 			onEnable {
-				itemHandlers += NexoItemHandler()
-				blockHandlers += NexoBlockHandler()
+				NexoBlockHandler.enabled = true
+				NexoItemHandler.enabled = true
 			}
 			onDisable {
-				itemHandlers.removeAll { it.namespace == "nexo" }
-				blockHandlers.removeAll { it.namespace == "nexo" }
+				NexoBlockHandler.enabled = false
+				NexoItemHandler.enabled = false
 			}
 		}
 		hooksHandler.handle("ExecutableItems", false) {
-			onEnable { itemHandlers += ExecutableItemHandler() }
-			onDisable { itemHandlers.removeAll { it.namespace == "exeitems" } }
+			onEnable { ExecutableItemHandler.enabled = true }
+			onDisable { ExecutableItemHandler.enabled = false }
 		}
 		hooksHandler.handle("MythicMobs", false) {
-			onEnable { itemHandlers += MythicItemHandler() }
-			onDisable { itemHandlers.removeAll { it.namespace == "mythic" } }
+			onEnable { MythicItemHandler.enabled = true }
+			onDisable { MythicItemHandler.enabled = false }
 		}
 	}
 }

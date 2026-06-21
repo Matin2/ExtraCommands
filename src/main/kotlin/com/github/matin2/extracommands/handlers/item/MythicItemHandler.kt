@@ -4,7 +4,7 @@ import io.lumine.mythic.bukkit.MythicBukkit
 import org.bukkit.NamespacedKey
 import org.bukkit.inventory.ItemStack
 
-class MythicItemHandler : ItemHandler("mythic") {
+data object MythicItemHandler : ItemHandler("mythic") {
 	
 	val manager = MythicBukkit.inst().itemManager!!
 	

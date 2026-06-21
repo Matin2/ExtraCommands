@@ -5,7 +5,7 @@ import org.bukkit.NamespacedKey
 import org.bukkit.inventory.ItemStack
 import java.util.*
 
-class ExecutableItemHandler : ItemHandler("exeitems") {
+data object ExecutableItemHandler : ItemHandler("exeitems") {
 	
 	private val manager = ExecutableItemsAPI.getExecutableItemsManager()!!
 	

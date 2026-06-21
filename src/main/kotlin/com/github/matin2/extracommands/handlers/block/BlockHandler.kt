@@ -4,13 +4,17 @@ import org.bukkit.Location
 import org.bukkit.NamespacedKey
 import org.bukkit.block.Block
 
-val blockHandlers: MutableSet<BlockHandler> = [VanillaBlockHandler()]
-
-abstract class BlockHandler(val namespace: String) {
+abstract class BlockHandler(val namespace: String, enabledByDefault: Boolean = false) {
+	@Volatile
+	var enabled = enabledByDefault
 	
 	abstract fun ids(): List<NamespacedKey>
 	
 	abstract fun direction(block: Block): Direction?
 	
 	abstract fun placeBlock(id: String, location: Location, direction: Direction?)
+	
+	companion {
+		val handlers = [VanillaBlockHandler, NexoBlockHandler]
+	}
 }
