@@ -20,7 +20,8 @@ data object VanillaBlockHandler : BlockHandler("minecraft", true) {
 		else -> null
 	}
 	
-	override fun placeBlock(id: String, location: Location, direction: Direction?) {
+	override fun placeBlock(id: String, location: Location) {
+		val direction = location.block.direction
 		val data = RegistryAccess.registryAccess()
 			.getRegistry(RegistryKey.BLOCK)
 			.get(NamespacedKey(namespace, id))

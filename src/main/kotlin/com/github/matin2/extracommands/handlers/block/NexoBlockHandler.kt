@@ -50,9 +50,9 @@ data object NexoBlockHandler : BlockHandler("nexo") {
 		}
 	}
 	
-	override fun placeBlock(id: String, location: Location, direction: Direction?) {
+	override fun placeBlock(id: String, location: Location) {
+		val direction = location.block.direction ?: return NexoBlocks.place(id, location)
 		if (!NexoBlocks.isCustomBlock(id)) return
-		if (direction == null) return NexoBlocks.place(id, location)
 		NexoBlocks.place(properId(id, direction), location)
 	}
 	

@@ -12,7 +12,7 @@ abstract class BlockHandler(val namespace: String, enabledByDefault: Boolean = f
 	
 	abstract fun direction(block: Block): Direction?
 	
-	abstract fun placeBlock(id: String, location: Location, direction: Direction?)
+	abstract fun placeBlock(id: String, location: Location)
 	
 	companion {
 		val handlers = [VanillaBlockHandler, NexoBlockHandler]
