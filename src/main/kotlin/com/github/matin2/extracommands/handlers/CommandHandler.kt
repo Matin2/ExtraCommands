@@ -7,7 +7,12 @@ import com.github.matin2.extracommands.commands.ModifyCommand
 import com.github.matin2.extracommands.commands.TotemCommand
 import dev.jorel.commandapi.CommandAPI
 import dev.jorel.commandapi.CommandAPICommand
+import dev.jorel.commandapi.arguments.Argument
+import dev.jorel.commandapi.arguments.CustomArgument
+import dev.jorel.commandapi.arguments.MultiLiteralArgument
+import dev.jorel.commandapi.kotlindsl.argument
 import dev.jorel.commandapi.kotlindsl.subcommand
+import kotlin.enums.enumEntries
 
 class CommandHandler(private val extraCommands: ExtraCommands) {
 	
@@ -39,3 +44,11 @@ interface ExtraCommand {
 	
 	fun command(): CommandAPICommand
 }
+
+inline fun <reified T : Enum<T>> CommandAPICommand.enumArgument(
+	nodeName: String,
+	optional: Boolean = false,
+	block: Argument<*>.() -> Unit = {}
+) = CustomArgument<T, String>(
+	MultiLiteralArgument(nodeName, *enumEntries<T>().map { it.name.lowercase() }.toTypedArray())
+) { enumValueOf<T>(it.input().uppercase()) }.setOptional(optional).let { argument(it, block) }

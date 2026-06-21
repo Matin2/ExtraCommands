@@ -1,6 +1,7 @@
 package com.github.matin2.extracommands.commands
 
 import com.github.matin2.extracommands.handlers.ExtraCommand
+import com.github.matin2.extracommands.handlers.enumArgument
 import dev.jorel.commandapi.arguments.ListArgumentBuilder
 import dev.jorel.commandapi.kotlindsl.*
 import io.papermc.paper.datacomponent.DataComponentTypes
@@ -14,9 +15,9 @@ class ModifyCommand : ExtraCommand {
 		withAliases("modify")
 		withFullDescription("Modify durability/amount of an item in a player's inventory.")
 		withPermission("extracommands.modifyitem")
-		multiLiteralArgument("type", "amount", "durability")
 		entitySelectorArgumentManyPlayers("players")
-		multiLiteralArgument("modification", "set", "add", "take")
+		enumArgument<ModificationType>("type")
+		enumArgument<Modification>("modification")
 		integerArgument("amount", 1)
 		argument(
 			ListArgumentBuilder<Int>("slots").withList(
@@ -28,10 +29,10 @@ class ModifyCommand : ExtraCommand {
 		)
 		anyExecutor { _, args ->
 			val players: List<Player> by args
+			val type: ModificationType by args
+			val modification: Modification by args
 			val amount: Int by args
 			val slots: List<Int> by args
-			val type = ModificationType.valueOf((args["type"] as String).uppercase())
-			val modification = Modification.valueOf((args["modification"] as String).uppercase())
 			players.forEach { player ->
 				slots.forEach next@{ modification[type, player.slotItem(it) ?: return@next] = amount }
 			}
