@@ -2,12 +2,12 @@ package com.github.matin2.extracommands.commands
 
 import com.github.matin2.extracommands.handlers.ExtraCommand
 import com.github.matin2.extracommands.handlers.item.ItemHandler
+import com.github.matin2.libs.nbtapi.NBT
+import com.github.matin2.libs.nbtapi.iface.ReadWriteNBT
 import dev.jorel.commandapi.arguments.ArgumentSuggestions
 import dev.jorel.commandapi.kotlindsl.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.future.future
-import me.matin.mcore.libs.nbtapi.NBT
-import me.matin.mcore.libs.nbtapi.iface.ReadWriteNBT
 import org.bukkit.Location
 import org.bukkit.NamespacedKey
 import org.bukkit.World
