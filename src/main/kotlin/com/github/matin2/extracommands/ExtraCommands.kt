@@ -1,19 +1,11 @@
 package com.github.matin2.extracommands
 
 import com.github.matin2.extracommands.handlers.CommandHandler
-import com.github.matin2.extracommands.handlers.block.NexoBlockHandler
-import com.github.matin2.extracommands.handlers.item.ExecutableItemHandler
-import com.github.matin2.extracommands.handlers.item.MythicItemHandler
-import com.github.matin2.extracommands.handlers.item.NexoItemHandler
-import com.github.matin2.libs.koin.core.component.inject
-import com.github.matin2.libs.koin.dsl.module
-import com.github.matin2.libs.koin.dsl.onClose
-import com.github.matin2.mcore.managers.hook.HooksHandler
 import com.github.matin2.mcore.managers.plugin.KotlinPlugin
+import org.koin.dsl.module
+import org.koin.dsl.onClose
 
 class ExtraCommands : KotlinPlugin() {
-	
-	val hooksHandler: HooksHandler by inject()
 	
 	override fun onEnable() {
 		enableKoin(module {
@@ -34,24 +26,15 @@ class ExtraCommands : KotlinPlugin() {
 		hooksHandler.handle("MCore", true) {
 			requirement { it.pluginMeta.version == "1.3.0-dev" }
 		}
-		hooksHandler.handle("Nexo", false) {
-			requirement { it.pluginMeta.version == "1.4" }
-			onEnable {
-				NexoBlockHandler.enabled = true
-				NexoItemHandler.enabled = true
-			}
-			onDisable {
-				NexoBlockHandler.enabled = false
-				NexoItemHandler.enabled = false
-			}
+		hooksHandler.handle("Nexo") {
+			requirement { it.pluginMeta.version.startsWith("1.24") }
 		}
-		hooksHandler.handle("ExecutableItems", false) {
-			onEnable { ExecutableItemHandler.enabled = true }
-			onDisable { ExecutableItemHandler.enabled = false }
-		}
-		hooksHandler.handle("MythicMobs", false) {
-			onEnable { MythicItemHandler.enabled = true }
-			onDisable { MythicItemHandler.enabled = false }
-		}
+		hooksHandler.handle("PacketEvents")
+		hooksHandler.handle("ExecutableItems")
+		hooksHandler.handle("MythicMobs")
+	}
+	
+	companion object {
+		const val NAME = "ExtraCommands"
 	}
 }

@@ -1,10 +1,20 @@
 package com.github.matin2.extracommands.handlers.item
 
+import com.github.matin2.extracommands.ExtraCommands
+import com.github.matin2.mcore.managers.hook.HooksHandler
+import com.github.matin2.mcore.managers.plugin.KotlinPlugin
 import com.nexomc.nexo.api.NexoItems
 import org.bukkit.NamespacedKey
 import org.bukkit.inventory.ItemStack
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
 
-data object NexoItemHandler : ItemHandler("nexo") {
+data object NexoItemHandler : ItemHandler("nexo"), KoinComponent {
+	
+	private val hooksHandler: HooksHandler by inject()
+	override val enabled by hooksHandler.bind("Nexo")
+	
+	override fun getKoin() = KotlinPlugin.getKoin(ExtraCommands.NAME)
 	
 	override fun ids() = NexoItems.unexcludedItemNames().map { NamespacedKey(namespace, it.lowercase()) }
 	

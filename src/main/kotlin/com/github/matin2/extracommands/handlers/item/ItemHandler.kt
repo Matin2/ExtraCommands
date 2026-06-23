@@ -3,10 +3,7 @@ package com.github.matin2.extracommands.handlers.item
 import org.bukkit.NamespacedKey
 import org.bukkit.inventory.ItemStack
 
-abstract class ItemHandler(val namespace: String, enabledByDefault: Boolean = false) {
-	
-	@Volatile
-	var enabled = enabledByDefault
+abstract class ItemHandler(val namespace: String, open val enabled: Boolean = false) {
 	
 	abstract fun ids(): List<NamespacedKey>
 	

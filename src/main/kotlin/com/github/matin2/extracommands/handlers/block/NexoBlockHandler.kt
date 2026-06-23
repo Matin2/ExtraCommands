@@ -1,5 +1,8 @@
 package com.github.matin2.extracommands.handlers.block
 
+import com.github.matin2.extracommands.ExtraCommands
+import com.github.matin2.mcore.managers.hook.HooksHandler
+import com.github.matin2.mcore.managers.plugin.KotlinPlugin
 import com.nexomc.nexo.api.NexoBlocks
 import com.nexomc.nexo.mechanics.custom_block.noteblock.directional.DirectionalBlock
 import com.nexomc.nexo.mechanics.custom_block.noteblock.directional.DirectionalBlock.DirectionalType.DROPPER
@@ -10,20 +13,28 @@ import com.nexomc.nexo.mechanics.custom_block.noteblock.directional.DirectionalL
 import org.bukkit.Location
 import org.bukkit.NamespacedKey
 import org.bukkit.block.Block
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
 import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.contract
 
-data object NexoBlockHandler : BlockHandler("nexo") {
+data object NexoBlockHandler : BlockHandler("nexo"), KoinComponent {
+	
+	private val hooksHandler: HooksHandler by inject()
+	override val enabled by hooksHandler.bind("Nexo")
+	
+	override fun getKoin() = KotlinPlugin.getKoin(ExtraCommands.NAME)
 	
 	override fun ids() = NexoBlocks.blockIDs().map { NamespacedKey(namespace, it.lowercase()) }
 	
 	override fun direction(block: Block): Direction? {
 		if (!NexoBlocks.isNexoNoteBlock(block)) return null
 		val id: String
-		val parentBlock = NexoBlocks.noteBlockMechanic(block)!!.also {
+		val p1 = NexoBlocks.noteBlockMechanic(block)!!.also {
 			if (!it.isDirectional) return null
 			id = it.itemID
-		}.directional!!.let { if (it.isParentBlock()) it else it.parentMechanic!!.directional!! }
+		}.directional!!
+		val parentBlock = if (p1.isParentBlock()) p1 else p1.parentMechanic!!.directional!!
 		return when {
 			parentBlock.isLog -> when (id) {
 				parentBlock.xBlock -> Axial.Z

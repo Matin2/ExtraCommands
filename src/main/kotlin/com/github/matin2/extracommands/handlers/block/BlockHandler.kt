@@ -4,9 +4,7 @@ import org.bukkit.Location
 import org.bukkit.NamespacedKey
 import org.bukkit.block.Block
 
-abstract class BlockHandler(val namespace: String, enabledByDefault: Boolean = false) {
-	@Volatile
-	var enabled = enabledByDefault
+abstract class BlockHandler(val namespace: String, open val enabled: Boolean = false) {
 	
 	abstract fun ids(): List<NamespacedKey>
 	
