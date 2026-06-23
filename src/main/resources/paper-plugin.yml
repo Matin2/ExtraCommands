@@ -24,10 +24,6 @@ dependencies:
     SCore:
       load: BEFORE
       required: false
-    packetevents:
-      load: BEFORE
-      required: false
-      join-classpath: false
 permissions:
   extracommands.*:
     description: "Permission to use all of ExtraCommands' commands."
