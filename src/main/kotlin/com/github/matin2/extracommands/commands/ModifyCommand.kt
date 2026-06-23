@@ -39,7 +39,7 @@ class ModifyCommand : ExtraCommand {
 		}
 	}
 	
-	fun mapSlot(slot: Int) = when (slot) {
+	private fun mapSlot(slot: Int) = when (slot) {
 		-35 -> "mainhand"
 		-36 -> "helmet"
 		-37 -> "chestplate"
@@ -49,7 +49,7 @@ class ModifyCommand : ExtraCommand {
 		else -> slot.toString()
 	}
 	
-	fun Player.slotItem(slot: Int) = when (slot) {
+	private fun Player.slotItem(slot: Int) = when (slot) {
 		-35 -> inventory.itemInMainHand
 		else -> inventory.getItem(slot.absoluteValue)
 	}
