@@ -1,0 +1,47 @@
+name: ExtraCommands
+version: '${version}'
+main: com.github.matin2.extracommands.ExtraCommands
+api-version: '26.1.2'
+prefix: ExtraCommands
+description: Plugin that adds some extra commands to your server.
+dependencies:
+  server:
+    MCore:
+      load: BEFORE
+      required: true
+    CommandAPI:
+      load: BEFORE
+      required: true
+    Nexo:
+      load: BEFORE
+      required: false
+    MythicMobs:
+      load: BEFORE
+      required: false
+    ExecutableItems:
+      load: BEFORE
+      required: false
+    SCore:
+      load: BEFORE
+      required: false
+    packetevents:
+      load: BEFORE
+      required: false
+      join-classpath: false
+permissions:
+  extracommands.*:
+    description: "Permission to use all of ExtraCommands' commands."
+    default: op
+    children:
+      extracommands.dropitem:
+        default: 'false'
+        description: Permission for the dropitem command.
+      extracommands.modifyitem:
+        default: 'false'
+        description: Permission for the modifyitem command.
+      extracommands.playtotem:
+        default: 'false'
+        description: Permission for the playtotem command.
+      extracommands.changeblock:
+        default: 'false'
+        description: Permission for the changeblock command.

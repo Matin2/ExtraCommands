@@ -2,8 +2,6 @@ package com.github.matin2.extracommands.commands
 
 import com.github.matin2.extracommands.handlers.ExtraCommand
 import com.github.matin2.extracommands.handlers.item.ItemHandler
-import com.github.matin2.libs.nbtapi.NBT
-import com.github.matin2.libs.nbtapi.iface.ReadWriteNBT
 import dev.jorel.commandapi.arguments.ArgumentSuggestions
 import dev.jorel.commandapi.kotlindsl.*
 import kotlinx.coroutines.CoroutineScope
@@ -31,7 +29,7 @@ class DropCommand(private val scope: CoroutineScope) : ExtraCommand {
 		locationArgument("location", BLOCK_POSITION)
 		worldArgument("world")
 		multiLiteralArgument("relative", "north", "south", "east", "west", "up", "down", optional = true)
-		nbtCompoundArgument<ReadWriteNBT>("nbt", optional = true)
+//		nbtCompoundArgument<ReadWriteNBT>("nbt", optional = true)
 		greedyStringArgument("optionals", true)
 		anyExecutor { _, args ->
 			val id: NamespacedKey by args
@@ -41,9 +39,9 @@ class DropCommand(private val scope: CoroutineScope) : ExtraCommand {
 				?.takeIf { it.isEmpty } ?: return@anyExecutor
 			var location = args["location"] as Location
 			location.world = args["world"] as World
-			args.getOptionalByClass("nbt", ReadWriteNBT::class.java).ifPresent {
-				NBT.modify(item) { it.mergeCompound(it) }
-			}
+//			args.getOptionalByClass("nbt", ReadWriteNBT::class.java).ifPresent {
+//				NBT.modify(item) { it.mergeCompound(it) }
+//			}
 			args.getOptionalByClass("relative", String::class.java).ifPresent {
 				location = location.block.getRelative(BlockFace.valueOf(it.uppercase())).location
 			}

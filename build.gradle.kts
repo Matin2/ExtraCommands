@@ -25,24 +25,14 @@ dependencies {
 	compileOnly(libs.mythic)
 	compileOnly(files("libs/Score.jar"))
 	compileOnly(libs.commandapi.core)
-	implementation(libs.commandapi.kotlin)
-	
-	compileOnly(kotlin("stdlib"))
-	compileOnly(kotlin("reflect"))
-	compileOnly(libs.bundles.kotlinx)
+	compileOnly(libs.commandapi.kotlin)
 }
 
 tasks.processResources {
-	mapOf(
-		"version" to version.toString(),
-		"kotlin" to libs.versions.kotlin.get(),
-		"coroutines" to libs.versions.kotlinx.coroutines.get(),
-		"serialization" to libs.versions.kotlinx.serialization.get()
-	).let {
-		inputs.properties(it)
-		filteringCharset = "UTF-8"
-		filesMatching("plugin.yml") { expand(it) }
-	}
+	val version = "version" to version.toString()
+	inputs.properties(version)
+	filteringCharset = "UTF-8"
+	filesMatching("paper-plugin.yml") { expand(version) }
 }
 
 kotlin {
