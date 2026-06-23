@@ -16,7 +16,7 @@ data object MythicItemHandler : ItemHandler("mythic"), KoinComponent {
 	
 	override val enabled get() = manager != null
 	
-	override fun getKoin() = KotlinPlugin.getKoin(ExtraCommands.NAME)
+	override fun getKoin() = KotlinPlugin.getKoin<ExtraCommands>()
 	
 	override fun ids() = manager!!.itemNames.map { NamespacedKey(namespace, it.lowercase()) }
 	

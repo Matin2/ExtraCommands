@@ -14,7 +14,7 @@ data object NexoItemHandler : ItemHandler("nexo"), KoinComponent {
 	private val hooksHandler: HooksHandler by inject()
 	override val enabled by hooksHandler.bind("Nexo")
 	
-	override fun getKoin() = KotlinPlugin.getKoin(ExtraCommands.NAME)
+	override fun getKoin() = KotlinPlugin.getKoin<ExtraCommands>()
 	
 	override fun ids() = NexoItems.unexcludedItemNames().map { NamespacedKey(namespace, it.lowercase()) }
 	

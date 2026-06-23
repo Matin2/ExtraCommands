@@ -23,18 +23,17 @@ data object NexoBlockHandler : BlockHandler("nexo"), KoinComponent {
 	private val hooksHandler: HooksHandler by inject()
 	override val enabled by hooksHandler.bind("Nexo")
 	
-	override fun getKoin() = KotlinPlugin.getKoin(ExtraCommands.NAME)
+	override fun getKoin() = KotlinPlugin.getKoin<ExtraCommands>()
 	
 	override fun ids() = NexoBlocks.blockIDs().map { NamespacedKey(namespace, it.lowercase()) }
 	
 	override fun direction(block: Block): Direction? {
 		if (!NexoBlocks.isNexoNoteBlock(block)) return null
 		val id: String
-		val p1 = NexoBlocks.noteBlockMechanic(block)!!.also {
+		val parentBlock = NexoBlocks.noteBlockMechanic(block)!!.also {
 			if (!it.isDirectional) return null
 			id = it.itemID
-		}.directional!!
-		val parentBlock = if (p1.isParentBlock()) p1 else p1.parentMechanic!!.directional!!
+		}.directional!!.let { if (it.isParentBlock()) it else it.parentMechanic!!.directional!! }
 		return when {
 			parentBlock.isLog -> when (id) {
 				parentBlock.xBlock -> Axial.Z

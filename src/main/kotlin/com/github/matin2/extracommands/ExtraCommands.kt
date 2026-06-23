@@ -33,8 +33,4 @@ class ExtraCommands : KotlinPlugin() {
 		hooksHandler.handle("ExecutableItems")
 		hooksHandler.handle("MythicMobs")
 	}
-	
-	companion object {
-		const val NAME = "ExtraCommands"
-	}
 }
