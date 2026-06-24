@@ -20,12 +20,10 @@ class CommandHandler(private val extraCommands: ExtraCommands) {
 	
 	init {
 		commandAPICommand(extraCommands.name.lowercase(), extraCommands) {
-			subcommands = [
-				extraCommands.blockCommand(),
-				extraCommands.dropCommand(),
-				modifyCommand(),
-				extraCommands.totemCommand(),
-			]
+			extraCommands.blockCommand()
+			extraCommands.dropCommand()
+			modifyCommand()
+			extraCommands.totemCommand()
 		}
 		extraCommands.componentLogger.info("Commands got registered.")
 	}

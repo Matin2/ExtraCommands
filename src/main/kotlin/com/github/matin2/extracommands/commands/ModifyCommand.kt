@@ -3,6 +3,7 @@
 package com.github.matin2.extracommands.commands
 
 import com.github.matin2.extracommands.handlers.enumArgument
+import dev.jorel.commandapi.CommandAPICommand
 import dev.jorel.commandapi.arguments.ListArgumentBuilder
 import dev.jorel.commandapi.kotlindsl.*
 import io.papermc.paper.datacomponent.DataComponentTypes
@@ -10,7 +11,8 @@ import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
 import kotlin.math.absoluteValue
 
-fun modifyCommand() = subcommand("modifyitem") {
+context(parentCommand: CommandAPICommand)
+fun modifyCommand() = parentCommand.subcommand("modifyitem") {
 	withAliases("modify")
 	withFullDescription("Modify durability/amount of an item in a player's inventory.")
 	withPermission("extracommands.modifyitem")

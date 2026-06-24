@@ -2,6 +2,7 @@ package com.github.matin2.extracommands.commands
 
 import com.github.matin2.extracommands.ExtraCommands
 import com.github.matin2.extracommands.handlers.item.ItemHandler
+import dev.jorel.commandapi.CommandAPICommand
 import dev.jorel.commandapi.arguments.ArgumentSuggestions
 import dev.jorel.commandapi.kotlindsl.*
 import kotlinx.coroutines.future.future
@@ -10,7 +11,8 @@ import org.bukkit.NamespacedKey
 import org.bukkit.World
 import org.bukkit.block.BlockFace
 
-fun ExtraCommands.dropCommand() = subcommand("dropitem") {
+context(parentCommand: CommandAPICommand)
+fun ExtraCommands.dropCommand() = parentCommand.subcommand("dropitem") {
 	withAliases("drop")
 	withFullDescription("Drop item(s) at a location with some extra features.")
 	withPermission("extracommands.dropitem")

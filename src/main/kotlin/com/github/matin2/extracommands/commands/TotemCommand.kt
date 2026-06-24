@@ -3,12 +3,14 @@ package com.github.matin2.extracommands.commands
 import com.github.matin2.extracommands.ExtraCommands
 import com.github.matin2.extracommands.PACKET_EVENTS
 import com.github.matin2.mcore.managers.PacketManager.showTotem
+import dev.jorel.commandapi.CommandAPICommand
 import dev.jorel.commandapi.kotlindsl.*
 import io.papermc.paper.datacomponent.item.CustomModelData
 import org.bukkit.entity.Player
 
 @Suppress("UnstableApiUsage")
-fun ExtraCommands.totemCommand() = subcommand("playtotem") {
+context(parentCommand: CommandAPICommand)
+fun ExtraCommands.totemCommand() = parentCommand.subcommand("playtotem") {
 	withRequirement { hooksHandler[PACKET_EVENTS] }
 	withAliases("totem")
 	withFullDescription("Plays a totem animation with an optional custom model id.")

@@ -2,6 +2,7 @@ package com.github.matin2.extracommands.commands
 
 import com.github.matin2.extracommands.ExtraCommands
 import com.github.matin2.extracommands.handlers.block.BlockHandler
+import dev.jorel.commandapi.CommandAPICommand
 import dev.jorel.commandapi.arguments.ArgumentSuggestions
 import dev.jorel.commandapi.kotlindsl.*
 import kotlinx.coroutines.future.future
@@ -9,7 +10,8 @@ import org.bukkit.Location
 import org.bukkit.NamespacedKey
 import org.bukkit.World
 
-fun ExtraCommands.blockCommand() = subcommand("changeblock") {
+context(parentCommand: CommandAPICommand)
+fun ExtraCommands.blockCommand() = parentCommand.subcommand("changeblock") {
 	withAliases("block")
 	withFullDescription("Change a block at a location to another block with directions support.")
 	withPermission("extracommands.changeblock")
