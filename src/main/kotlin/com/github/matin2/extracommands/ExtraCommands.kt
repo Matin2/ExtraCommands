@@ -9,9 +9,7 @@ class ExtraCommands : KotlinPlugin() {
 	
 	override fun onEnable() {
 		enableKoin(module {
-			single(createdAtStart = true) {
-				CommandHandler(get()).apply(CommandHandler::register)
-			} onClose { it?.unregister() }
+			single(createdAtStart = true) { CommandHandler(get()) } onClose { it?.unregister() }
 		})
 		handleHooks()
 		componentLogger.info("Plugin enabled.")
