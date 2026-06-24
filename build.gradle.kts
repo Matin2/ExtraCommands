@@ -24,8 +24,7 @@ dependencies {
 	compileOnly(libs.nexo)
 	compileOnly(libs.mythic)
 	compileOnly(files("libs/Score.jar"))
-	compileOnly(libs.commandapi.core)
-	compileOnly(libs.commandapi.kotlin)
+	compileOnly(libs.bundles.commandapi)
 }
 
 tasks.processResources {

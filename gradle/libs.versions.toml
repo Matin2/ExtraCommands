@@ -1,8 +1,6 @@
 [versions]
 java = "25"
 #kotlin
-kotlinx-coroutines = "1.11.0"
-kotlinx-serialization = "1.11.0"
 kotlin = "2.4.20-Beta1"
 #minecraft
 paper = "26.1.2.build.+"
@@ -12,9 +10,6 @@ mythic = "5.12.1"
 commandapi = "11.2.0"
 
 [libraries]
-#kotlinx
-kotlinx-coroutines = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
-kotlinx-serialization = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
 #minecraft
 paper = { module = "io.papermc.paper:paper-api", version.ref = "paper" }
 nexo = { module = "com.nexomc:nexo", version.ref = "nexo" }
@@ -30,4 +25,4 @@ kotlin-lombok = { id = "org.jetbrains.kotlin.plugin.lombok", version.ref = "kotl
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 
 [bundles]
-kotlinx = ["kotlinx-coroutines", "kotlinx-serialization"]
+commandapi = ["commandapi-core", "commandapi-kotlin"]
