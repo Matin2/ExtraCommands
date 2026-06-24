@@ -1,6 +1,7 @@
 package com.github.matin2.extracommands.handlers.item
 
 import com.github.matin2.extracommands.ExtraCommands
+import com.github.matin2.extracommands.MYTHIC
 import com.github.matin2.mcore.managers.hook.HooksHandler
 import com.github.matin2.mcore.managers.plugin.KotlinPlugin
 import io.lumine.mythic.bukkit.MythicBukkit
@@ -12,7 +13,7 @@ import org.koin.core.component.inject
 data object MythicItemHandler : ItemHandler("mythic"), KoinComponent {
 	
 	private val hooksHandler: HooksHandler by inject()
-	private val manager by hooksHandler.bind("MythicMobs") { MythicBukkit.inst().itemManager }
+	private val manager by hooksHandler.bind(MYTHIC) { MythicBukkit.inst().itemManager }
 	
 	override val enabled get() = manager != null
 	

@@ -1,5 +1,6 @@
 package com.github.matin2.extracommands.handlers.item
 
+import com.github.matin2.extracommands.EXECUTABLE_ITEMS
 import com.github.matin2.extracommands.ExtraCommands
 import com.github.matin2.mcore.managers.hook.HooksHandler
 import com.github.matin2.mcore.managers.plugin.KotlinPlugin
@@ -13,7 +14,9 @@ import java.util.*
 data object ExecutableItemHandler : ItemHandler("exeitems"), KoinComponent {
 	
 	private val hooksHandler: HooksHandler by inject()
-	private val manager by hooksHandler.bind("ExecutableItems") { ExecutableItemsAPI.getExecutableItemsManager() }
+	private val manager by hooksHandler.bind(EXECUTABLE_ITEMS) {
+		ExecutableItemsAPI.getExecutableItemsManager()
+	}
 	
 	override val enabled get() = manager != null
 	

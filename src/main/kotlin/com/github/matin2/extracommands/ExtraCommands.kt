@@ -26,11 +26,11 @@ class ExtraCommands : KotlinPlugin() {
 		hooksHandler.handle("MCore", true) {
 			requirement { it.pluginMeta.version == "1.3.0-dev" }
 		}
-		hooksHandler.handle("Nexo") {
+		hooksHandler.handle(NEXO) {
 			requirement { it.pluginMeta.version.startsWith("1.24") }
 		}
-		hooksHandler.handle("PacketEvents")
-		hooksHandler.handle("ExecutableItems")
-		hooksHandler.handle("MythicMobs")
+		hooksHandler.handle(EXECUTABLE_ITEMS)
+		hooksHandler.handle(MYTHIC)
+		hooksHandler.handle(PACKET_EVENTS)
 	}
 }
