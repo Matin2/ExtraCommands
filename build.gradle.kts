@@ -38,7 +38,7 @@ tasks.processResources {
 kotlin {
 	jvmToolchain(libs.versions.java.get().toInt())
 	compilerOptions.freeCompilerArgs.addAll(
-		"-XXLanguage:+CompanionBlocksAndExtensions",
+		"-Xcompanion-blocks-and-extensions",
 		"-Xexplicit-type-arguments",
 		"-Xcollection-literals",
 		"-Xcontext-sensitive-resolution",

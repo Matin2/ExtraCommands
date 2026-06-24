@@ -17,7 +17,7 @@ sealed class Axial(val axis: Axis) : Direction {
 	data object Y : Axial(Axis.Y)
 	data object Z : Axial(Axis.Z)
 	
-	companion object {
+	companion {
 		fun of(axis: Axis) = when (axis) {
 			Axis.X -> X
 			Axis.Y -> Y
@@ -35,7 +35,7 @@ sealed class Facing(val face: BlockFace) : Direction {
 	data object UP : Facing(BlockFace.UP)
 	data object DOWN : Facing(BlockFace.DOWN)
 	
-	companion object {
+	companion {
 		fun of(face: BlockFace) = when (face) {
 			BlockFace.NORTH -> NORTH
 			BlockFace.EAST -> EAST

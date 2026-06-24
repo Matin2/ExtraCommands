@@ -9,7 +9,7 @@ abstract class ItemHandler(val namespace: String, open val enabled: Boolean = fa
 	
 	abstract fun getItem(id: String, amount: Int): ItemStack
 	
-	companion object {
+	companion {
 		val handlers = [VanillaItemHandler, NexoItemHandler, ExecutableItemHandler, MythicItemHandler]
 	}
 }

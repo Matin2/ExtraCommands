@@ -12,7 +12,7 @@ abstract class BlockHandler(val namespace: String, open val enabled: Boolean = f
 	
 	abstract fun placeBlock(id: String, location: Location)
 	
-	companion object {
+	companion {
 		val handlers = [VanillaBlockHandler, NexoBlockHandler]
 	}
 }
