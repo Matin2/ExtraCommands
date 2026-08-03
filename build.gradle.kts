@@ -15,6 +15,7 @@ repositories {
 	gradlePluginPortal()
 	maven("https://repo.papermc.io/repository/maven-public/")
 	maven("https://repo.nexomc.com/releases")
+	maven("https://repo.momirealms.net/releases/")
 	maven("https://mvn.lumine.io/repository/maven-public/")
 }
 
@@ -22,6 +23,7 @@ dependencies {
 	compileOnly(libs.paper)
 	compileOnly(libs.mcore)
 	compileOnly(libs.nexo)
+	compileOnly(libs.bundles.craftengine)
 	compileOnly(libs.mythic)
 	compileOnly(files("libs/Score.jar"))
 	compileOnly(libs.bundles.commandapi)

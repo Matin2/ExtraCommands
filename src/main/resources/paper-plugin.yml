@@ -15,6 +15,9 @@ dependencies:
     Nexo:
       load: BEFORE
       required: false
+    CraftEngine:
+      load: BEFORE
+      required: false
     MythicMobs:
       load: BEFORE
       required: false
