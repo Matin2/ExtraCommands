@@ -1,34 +1,28 @@
 package com.github.matin2.extracommands
 
 import com.github.matin2.extracommands.handlers.CommandHandler
-import com.github.matin2.mcore.managers.plugin.KotlinPlugin
+import com.github.matin2.extracommands.hooks.hooksModule
+import com.github.matin2.mcore.services.plugin.KotlinPlugin
+import org.koin.dsl.koinConfiguration
 import org.koin.dsl.module
 import org.koin.dsl.onClose
 
 class ExtraCommands : KotlinPlugin() {
 	
-	override fun onEnable() {
-		enableKoin(module {
+	override val koinConfig = koinConfiguration {
+		modules(module {
 			single(createdAtStart = true) { CommandHandler(get()) } onClose { it?.unregister() }
+			includes(hooksModule)
 		})
-		handleHooks()
+	}
+	
+	override fun onEnable() {
+		super.onEnable()
 		componentLogger.info("Plugin enabled.")
 	}
 	
 	override fun onDisable() {
 		super.onDisable()
 		componentLogger.info("Plugin disabled.")
-	}
-	
-	private fun handleHooks() {
-		hooksHandler.handle("MCore", true) {
-			requirement { it.pluginMeta.version == "1.3.0-dev" }
-		}
-		hooksHandler.handle(NEXO) {
-			requirement { it.pluginMeta.version.startsWith("1.24") }
-		}
-		hooksHandler.handle(EXECUTABLE_ITEMS)
-		hooksHandler.handle(MYTHIC)
-		hooksHandler.handle(PACKET_EVENTS)
 	}
 }

@@ -1,11 +1,13 @@
 package com.github.matin2.extracommands.commands
 
 import com.github.matin2.extracommands.ExtraCommands
-import com.github.matin2.extracommands.handlers.item.ItemHandler
+import com.github.matin2.extracommands.handlers.ItemHandler
+import com.github.matin2.extracommands.utils.asyncStringCollection
 import dev.jorel.commandapi.CommandAPICommand
 import dev.jorel.commandapi.arguments.ArgumentSuggestions
 import dev.jorel.commandapi.kotlindsl.*
-import kotlinx.coroutines.future.future
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.*
 import org.bukkit.Location
 import org.bukkit.NamespacedKey
 import org.bukkit.World
@@ -17,8 +19,13 @@ fun ExtraCommands.dropCommand() = parentCommand.subcommand("dropitem") {
 	withFullDescription("Drop item(s) at a location with some extra features.")
 	withPermission("extracommands.dropitem")
 	namespacedKeyArgument("id") {
-		replaceSuggestions(ArgumentSuggestions.stringCollectionAsync {
-			future { ItemHandler.handlers.filter { it.enabled }.flatMap { it.ids() }.map { it.asMinimalString() } }
+		replaceSuggestions(ArgumentSuggestions.asyncStringCollection {
+			@OptIn(ExperimentalCoroutinesApi::class)
+			ItemHandler.handlers.asFlow()
+				.flatMapMerge { it.ids().asFlow() }
+				.map { it.asMinimalString() }
+				.cancellable()
+				.toList()
 		})
 	}
 	integerArgument("amount", 1)
@@ -30,9 +37,9 @@ fun ExtraCommands.dropCommand() = parentCommand.subcommand("dropitem") {
 	anyExecutor { _, args ->
 		val id: NamespacedKey by args
 		val amount: Int by args
-		val item = ItemHandler.handlers.find { it.enabled && it.namespace == id.namespace }
+		val item = ItemHandler.handlers.find { it.namespace == id.namespace }
 			?.getItem(id.key, amount)
-			?.takeIf { it.isEmpty } ?: return@anyExecutor
+			?.takeUnless { it.isEmpty } ?: return@anyExecutor
 		var location = args["location"] as Location
 		location.world = args["world"] as World
 //			args.getOptionalByClass("nbt", ReadWriteNBT::class.java).ifPresent {

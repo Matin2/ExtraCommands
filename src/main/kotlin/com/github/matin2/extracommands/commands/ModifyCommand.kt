@@ -2,7 +2,7 @@
 
 package com.github.matin2.extracommands.commands
 
-import com.github.matin2.extracommands.handlers.enumArgument
+import com.github.matin2.extracommands.utils.enumArgument
 import dev.jorel.commandapi.CommandAPICommand
 import dev.jorel.commandapi.arguments.ListArgumentBuilder
 import dev.jorel.commandapi.kotlindsl.*

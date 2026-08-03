@@ -5,9 +5,7 @@ import org.bukkit.block.Block
 import org.bukkit.block.BlockFace
 
 inline val Block.direction
-	get() = BlockHandler.handlers.firstNotNullOfOrNull {
-		if (it.enabled) it.direction(this) else null
-	}
+	get() = BlockHandler.handlers.firstNotNullOfOrNull { it.direction(this) }
 
 sealed interface Direction
 

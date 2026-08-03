@@ -1,9 +1,6 @@
-package com.github.matin2.extracommands.handlers.block
+package com.github.matin2.extracommands.hooks.nexo
 
-import com.github.matin2.extracommands.ExtraCommands
-import com.github.matin2.extracommands.NEXO
-import com.github.matin2.mcore.managers.hook.HooksHandler
-import com.github.matin2.mcore.managers.plugin.KotlinPlugin
+import com.github.matin2.extracommands.handlers.block.*
 import com.nexomc.nexo.api.NexoBlocks
 import com.nexomc.nexo.mechanics.custom_block.noteblock.directional.DirectionalBlock
 import com.nexomc.nexo.mechanics.custom_block.noteblock.directional.DirectionalBlock.DirectionalType.DROPPER
@@ -14,17 +11,10 @@ import com.nexomc.nexo.mechanics.custom_block.noteblock.directional.DirectionalL
 import org.bukkit.Location
 import org.bukkit.NamespacedKey
 import org.bukkit.block.Block
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
 import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.contract
 
-data object NexoBlockHandler : BlockHandler("nexo"), KoinComponent {
-	
-	private val hooksHandler: HooksHandler by inject()
-	override val enabled by hooksHandler.bind(NEXO)
-	
-	override fun getKoin() = KotlinPlugin.getKoin<ExtraCommands>()
+class NexoBlockHandler : BlockHandler("nexo") {
 	
 	override fun ids() = NexoBlocks.blockIDs().map { NamespacedKey(namespace, it.lowercase()) }
 	
