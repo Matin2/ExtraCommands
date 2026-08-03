@@ -1,11 +1,11 @@
 [versions]
 java = "25"
 #kotlin
-kotlin = "2.4.20-Beta1"
+kotlin = "2.4.20-Beta2"
 #minecraft
-paper = "26.1.2.build.+"
+paper = "26.2.build.+"
 mcore = "1.3.0-dev"
-nexo = "1.24.0"
+nexo = "1.26.0"
 craftengine = "26.7"
 mythic = "5.12.1"
 commandapi = "11.2.0"
