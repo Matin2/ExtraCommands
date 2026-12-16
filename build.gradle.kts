@@ -26,7 +26,6 @@ dependencies {
 	compileOnly(libs.bundles.craftengine)
 	compileOnly(libs.mythic)
 	compileOnly(files("libs/Score.jar"))
-	compileOnly(libs.bundles.commandapi)
 }
 
 tasks.processResources {

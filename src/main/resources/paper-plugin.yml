@@ -9,9 +9,6 @@ dependencies:
     MCore:
       load: BEFORE
       required: true
-    CommandAPI:
-      load: BEFORE
-      required: true
     Nexo:
       load: BEFORE
       required: false

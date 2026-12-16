@@ -2,83 +2,41 @@
 
 package com.github.matin2.extracommands.utils
 
-import dev.jorel.commandapi.CommandAPICommand
-import dev.jorel.commandapi.IStringTooltip
-import dev.jorel.commandapi.SuggestionInfo
-import dev.jorel.commandapi.arguments.Argument
-import dev.jorel.commandapi.arguments.ArgumentSuggestions
-import dev.jorel.commandapi.arguments.ArgumentSuggestions.stringCollectionAsync
-import dev.jorel.commandapi.arguments.ArgumentSuggestions.stringsAsync
-import dev.jorel.commandapi.arguments.CustomArgument
-import dev.jorel.commandapi.arguments.CustomArgument.CustomArgumentException
-import dev.jorel.commandapi.arguments.StringArgument
-import dev.jorel.commandapi.kotlindsl.argument
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.future.future
-import org.bukkit.command.CommandSender
+import com.mojang.brigadier.StringReader
+import com.mojang.brigadier.arguments.StringArgumentType
+import com.mojang.brigadier.context.CommandContext
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType
+import com.mojang.brigadier.suggestion.Suggestions
+import com.mojang.brigadier.suggestion.SuggestionsBuilder
+import io.papermc.paper.command.brigadier.argument.CustomArgumentType
 import java.util.concurrent.CompletableFuture
-import kotlin.enums.enumEntries
 
-
-inline fun <reified T : Enum<T>> CommandAPICommand.enumArgument(
-	nodeName: String,
-	optional: Boolean = false,
-	block: Argument<*>.() -> Unit = {}
-) = argument(CustomArgument<T, String>(StringArgument(nodeName)) { info ->
-	runCatching { enumValueOf<T>(info.input().uppercase()) }.getOrElse { _ ->
-		throw CustomArgumentException.fromString("Not a valid input. Valid inputs are: ${enumEntries<T>().map { it.name.lowercase() }}")
+fun <T> listArgument(
+	list: List<T>,
+	mapper: (T) -> String,
+	delimiter: String = " ",
+	greedy: Boolean = true,
+	allowDuplicate: Boolean = false,
+) = object : CustomArgumentType<List<T>, String> {
+	
+	private val mapped = list.associateBy(mapper)
+	
+	override fun getNativeType() = if (greedy) StringArgumentType.greedyString() else StringArgumentType.string()
+	
+	override fun parse(reader: StringReader): List<T> {
+		val values = nativeType.parse(reader).lowercase().split(delimiter)
+		val undefined = values.withIndex().find { it.value !in mapped.keys }
+		if (undefined != null) throw SimpleCommandExceptionType { "" }.create()
+		return if (allowDuplicate) values.map { mapped.getValue(it) }
+		else values.toSet().map { mapped.getValue(it) }
 	}
-}.setOptional(optional).replaceSuggestions(ArgumentSuggestions.stringCollection {
-	enumEntries<T>().map { it.name.lowercase() }
-}), block)
-
-private typealias SuggestionProvider<CommandSender, ReturnType> = suspend (info: SuggestionInfo<CommandSender>) -> ReturnType
-
-context(scope: CoroutineScope)
-companion inline fun <Sender : CommandSender> ArgumentSuggestions.asyncStringCollection(
-	crossinline suggestions: SuggestionProvider<CommandSender, Collection<String>>
-): ArgumentSuggestions<Sender> {
-	var future: CompletableFuture<Collection<String>>? = null
-	return stringCollectionAsync {
-		future?.cancel(true)
-		future = scope.future(Dispatchers.Default) { suggestions(it) }
-		future
-	}
-}
-
-context(scope: CoroutineScope)
-companion inline fun <Sender : CommandSender> ArgumentSuggestions.asyncStrings(
-	crossinline suggestions: SuggestionProvider<CommandSender, Array<String>>
-): ArgumentSuggestions<Sender> {
-	var future: CompletableFuture<Array<String>>? = null
-	return stringsAsync {
-		future?.cancel(true)
-		future = scope.future(Dispatchers.Default) { suggestions(it) }
-		future
-	}
-}
-
-context(scope: CoroutineScope)
-companion inline fun <Sender : CommandSender> ArgumentSuggestions.asyncStringTooltipCollection(
-	crossinline suggestions: SuggestionProvider<CommandSender, Collection<IStringTooltip>>
-): ArgumentSuggestions<Sender> {
-	var future: CompletableFuture<Collection<IStringTooltip>>? = null
-	return stringsWithTooltipsCollectionAsync {
-		future?.cancel(true)
-		future = scope.future(Dispatchers.Default) { suggestions(it) }
-		future
-	}
-}
-
-context(scope: CoroutineScope)
-companion inline fun <Sender : CommandSender> ArgumentSuggestions.asyncStringTooltips(
-	crossinline suggestions: SuggestionProvider<CommandSender, Array<IStringTooltip>>
-): ArgumentSuggestions<Sender> {
-	var future: CompletableFuture<Array<IStringTooltip>>? = null
-	return stringsWithTooltipsAsync {
-		future?.cancel(true)
-		future = scope.future(Dispatchers.Default) { suggestions(it) }
-		future
+	
+	override fun <S : Any> listSuggestions(
+		context: CommandContext<S>,
+		builder: SuggestionsBuilder
+	): CompletableFuture<Suggestions> {
+		val typedString = builder.remainingLowerCase.substringAfterLast(delimiter)
+		mapped.keys.filter { it.startsWith(typedString) }.forEach { builder.suggest(it) }
+		return builder.buildFuture()
 	}
 }

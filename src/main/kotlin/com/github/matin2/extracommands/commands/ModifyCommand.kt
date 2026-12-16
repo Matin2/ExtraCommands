@@ -2,42 +2,36 @@
 
 package com.github.matin2.extracommands.commands
 
-import com.github.matin2.extracommands.utils.enumArgument
-import dev.jorel.commandapi.CommandAPICommand
-import dev.jorel.commandapi.arguments.ListArgumentBuilder
-import dev.jorel.commandapi.kotlindsl.*
+import com.github.matin2.extracommands.utils.listArgument
+import com.github.matin2.mcore.services.command.context.CommandRoot
+import com.github.matin2.mcore.services.command.nested.argument.invoke
+import com.mojang.brigadier.arguments.IntegerArgumentType
+import io.papermc.paper.command.brigadier.argument.ArgumentTypes
 import io.papermc.paper.datacomponent.DataComponentTypes
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
 import kotlin.math.absoluteValue
 
-context(parentCommand: CommandAPICommand)
-fun modifyCommand() = parentCommand.subcommand("modifyitem") {
-	withAliases("modify")
-	withFullDescription("Modify durability/amount of an item in a player's inventory.")
-	withPermission("extracommands.modifyitem")
-	entitySelectorArgumentManyPlayers("players")
-	enumArgument<ModificationType>("type")
-	enumArgument<Modification>("modification")
-	integerArgument("amount", 1)
-	argument(ListArgumentBuilder<Int>("slots").withList(buildList {
-		addAll(-40..-35)
-		addAll(0..40)
-	}).withMapper(::mapSlot).buildGreedy())
-	anyExecutor { _, args ->
-		val players: List<Player> by args
-		val type: ModificationType by args
-		val modification: Modification by args
-		val amount: Int by args
-		val slots: List<Int> by args
-		players.forEach { player ->
-			slots.forEach next@{ modification[type, player.slotItem(it) ?: return@next] = amount }
+fun CommandRoot.modifyCommand() = ["modifyitem", "modify"] {
+	requires { realSender.hasPermission("extracommands.modifyitem") }
+	nested {
+		val players = argument("players", ArgumentTypes.players())
+		val type = argument.literals<Modification.Type>("type")
+		val modification = argument.literals<Modification>("modification")
+		val amount = argument("amount", IntegerArgumentType.integer(1))
+		val slots = argument("slots", listArgument(buildList {
+			addAll(-40..-35)
+			addAll(0..40)
+		}, ::mapSlot))
+		executes {
+			for (player in players()) for (slot in slots())
+				modification()[type(), player.slotItem(slot) ?: continue] = amount()
 		}
 	}
 }
 
 private inline fun mapSlot(slot: Int) = when (slot) {
-	-35 -> "mainhand"
+	-35 -> "hand"
 	-36 -> "helmet"
 	-37 -> "chestplate"
 	-38 -> "leggings"
@@ -51,13 +45,12 @@ private inline fun Player.slotItem(slot: Int) = when (slot) {
 	else -> inventory.getItem(slot.absoluteValue)
 }
 
-@Suppress("UnstableApiUsage")
 private enum class Modification {
 	SET,
 	ADD,
 	TAKE;
 	
-	operator fun set(type: ModificationType, item: ItemStack, amount: Int) = when (type) {
+	operator fun set(type: Type, item: ItemStack, amount: Int) = when (type) {
 		AMOUNT -> modifyAmount(item, amount)
 		DURABILITY -> modifyDurability(item, amount)
 	}
@@ -80,6 +73,6 @@ private enum class Modification {
 		}.coerceIn(0, maxDamage)
 		item.setData(DataComponentTypes.DAMAGE, damage)
 	}
+	
+	enum class Type { AMOUNT, DURABILITY }
 }
-
-private enum class ModificationType { AMOUNT, DURABILITY }

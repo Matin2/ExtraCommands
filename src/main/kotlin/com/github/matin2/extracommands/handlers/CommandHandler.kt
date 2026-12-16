@@ -5,23 +5,24 @@ import com.github.matin2.extracommands.commands.blockCommand
 import com.github.matin2.extracommands.commands.dropCommand
 import com.github.matin2.extracommands.commands.modifyCommand
 import com.github.matin2.extracommands.commands.totemCommand
-import dev.jorel.commandapi.CommandAPI
-import dev.jorel.commandapi.kotlindsl.commandAPICommand
+import com.github.matin2.mcore.services.command.command
 
 class CommandHandler(private val extraCommands: ExtraCommands) {
 	
+	private val command = command(extraCommands.name.lowercase(), "xc") {
+		blockCommand()
+		dropCommand()
+		modifyCommand()
+		extraCommands.totemCommand()
+	}
+	
 	init {
-		commandAPICommand(extraCommands.name.lowercase(), extraCommands) {
-			extraCommands.blockCommand()
-			extraCommands.dropCommand()
-			modifyCommand()
-			extraCommands.totemCommand()
-		}
-		extraCommands.componentLogger.info("Commands got registered.")
+		command.registerEnabled(extraCommands)
+		extraCommands.logger.info("Commands got registered.")
 	}
 	
 	fun unregister() {
-		CommandAPI.unregister(extraCommands.name.lowercase(), true)
-		extraCommands.componentLogger.info("Commands got unregistered.")
+		command.unregister(extraCommands)
+		extraCommands.logger.info("Commands got unregistered.")
 	}
 }
