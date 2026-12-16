@@ -35,8 +35,10 @@ fun <T> listArgument(
 		context: CommandContext<S>,
 		builder: SuggestionsBuilder
 	): CompletableFuture<Suggestions> {
-		val typedString = builder.remainingLowerCase.substringAfterLast(delimiter)
-		mapped.keys.filter { it.startsWith(typedString) }.forEach { builder.suggest(it) }
+		val remaining = builder.remainingLowerCase
+		val lastPart = remaining.substringAfterLast(delimiter).trimEnd()
+		val rest = if (delimiter in remaining) remaining.substringBeforeLast(delimiter) + " " else ""
+		mapped.keys.filter { it.startsWith(lastPart) }.forEach { builder.suggest(rest + it) }
 		return builder.buildFuture()
 	}
 }
