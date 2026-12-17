@@ -6,9 +6,12 @@ import com.github.matin2.extracommands.commands.dropCommand
 import com.github.matin2.extracommands.commands.modifyCommand
 import com.github.matin2.extracommands.commands.totemCommand
 import com.github.matin2.extracommands.handlers.block.BlockHandler
+import com.github.matin2.extracommands.hooks.PacketEvents
 import com.github.matin2.mcore.services.command.command
+import kotlinx.coroutines.CoroutineStart.LAZY
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import org.koin.core.component.get
 
 class CommandHandler(private val extraCommands: ExtraCommands) {
 	
@@ -24,7 +27,7 @@ class CommandHandler(private val extraCommands: ExtraCommands) {
 		blockCommand(blockIds)
 		dropCommand(itemIds)
 		modifyCommand()
-		totemCommand()
+		totemCommand(extraCommands.get<PacketEvents>()::hooked)
 	}
 	
 	fun register() {
