@@ -14,10 +14,11 @@ class ExtraCommands : KotlinPlugin() {
 		})
 	}
 	
-	private val commandHandler = CommandHandler(this)
+	private lateinit var commandHandler: CommandHandler
 	
 	override fun onEnable() {
 		super.onEnable()
+		commandHandler = CommandHandler(this)
 		commandHandler.register()
 		componentLogger.info("Plugin enabled.")
 	}
