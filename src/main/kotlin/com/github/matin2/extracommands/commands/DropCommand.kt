@@ -29,8 +29,8 @@ fun CommandRoot.dropCommand(itemIds: Deferred<List<String>>) = ["dropitem", "dro
 		val amount = argument("amount", IntegerArgumentType.integer(1))
 		val location = argument("location", ArgumentTypes.finePosition(true))
 		val world = argument("world", ArgumentTypes.world())
-		val relative = argument.optionalLiterals<RelativeFace>("relative")
-		val optionals = argument.optional("optionals", StringArgumentType.greedyString())
+		val relative = optionalLiteralsArgument<RelativeFace>("relative")
+		val _ = optionalArgument("optionals", StringArgumentType.greedyString())
 		executes {
 			val id = id()
 			val item = ItemHandler.handlers.find { it.namespace == id.namespace() }?.getItem(id.value(), amount())

@@ -12,7 +12,7 @@ fun CommandRoot.totemCommand() = ["playtotem", "totem"] {
 	requires { PacketEvents.hooked && realSender.hasPermission("extracommands.playtotem") }
 	nested {
 		val players = argument("players", ArgumentTypes.players())
-		val model = argument.optional("model", FloatArgumentType.floatArg())
+		val model = optionalArgument("model", FloatArgumentType.floatArg())
 		executes {
 			val model = model()?.let { CustomModelData.customModelData().addFloat(it).build() }
 			players().forEach { it.showTotem(model) }

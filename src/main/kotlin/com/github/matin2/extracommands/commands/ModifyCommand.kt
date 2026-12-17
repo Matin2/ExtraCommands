@@ -16,8 +16,8 @@ fun CommandRoot.modifyCommand() = ["modifyitem", "modify"] {
 	requires { realSender.hasPermission("extracommands.modifyitem") }
 	nested {
 		val players = argument("players", ArgumentTypes.players())
-		val type = argument.literals<Modification.Type>("type")
-		val modification = argument.literals<Modification>("modification")
+		val type = literalsArgument<Modification.Type>("type")
+		val modification = literalsArgument<Modification>("modification")
 		val amount = argument("amount", IntegerArgumentType.integer(1))
 		val slots = argument("slots", listArgument(buildList {
 			addAll(-40..-35)
