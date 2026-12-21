@@ -6,7 +6,6 @@ import com.github.matin2.mcore.services.command.nested.argument.invoke
 import com.mojang.brigadier.arguments.IntegerArgumentType
 import com.mojang.brigadier.arguments.StringArgumentType
 import io.papermc.paper.command.brigadier.argument.ArgumentTypes
-import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import org.bukkit.block.BlockFace
 
@@ -21,11 +20,12 @@ private enum class RelativeFace(val blockFace: BlockFace) {
 	DOWN(BlockFace.DOWN)
 }
 
-fun CommandRoot.dropCommand(itemIds: Deferred<List<String>>) = ["dropitem", "drop"] {
+fun CommandRoot.dropCommand() = ["dropitem", "drop"] {
 	requires { realSender.hasPermission("extracommands.dropitem") }
 	nested {
-		val id = argument("id", ArgumentTypes.key())
-			.suggests(Dispatchers.Default) { suggestAll(itemIds.await()) }
+		val id = argument("id", ArgumentTypes.key()).suggests(Dispatchers.Default) {
+			ItemHandler.handlers.flatMap { it.ids() }.forEach { suggest(it.asMinimalString()) }
+		}
 		val amount = argument("amount", IntegerArgumentType.integer(1))
 		val location = argument("location", ArgumentTypes.finePosition(true))
 		val world = argument("world", ArgumentTypes.world())
