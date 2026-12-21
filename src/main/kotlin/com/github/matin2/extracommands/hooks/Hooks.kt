@@ -13,14 +13,13 @@ import net.kyori.adventure.text.logger.slf4j.ComponentLogger
 import org.koin.dsl.module
 
 val hooksModule = module {
-	hook { PacketEvents() }
 	hook { Nexo(get()) }
 	hook { Mythic(get()) }
 	hook { CraftEngine(get()) }
 	hook { ExecutableItems(get()) }
 }
 
-class PacketEvents : Hook("packetevents")
+object PacketEvents : Hook("packetevents")
 
 private val greenColor = Style.style(NamedTextColor.GREEN)
 private val redColor = Style.style(NamedTextColor.RED)

@@ -18,6 +18,7 @@ class ExtraCommands : KotlinPlugin() {
 	
 	override fun onEnable() {
 		super.onEnable()
+		PacketEvents hookTo this
 		commandHandler = CommandHandler(this)
 		commandHandler.register()
 		componentLogger.info("Plugin enabled.")
