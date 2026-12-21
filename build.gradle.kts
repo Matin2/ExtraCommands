@@ -1,7 +1,6 @@
 plugins {
 	alias(libs.plugins.kotlin.jvm)
 	alias(libs.plugins.kotlin.lombok)
-	alias(libs.plugins.kotlin.serialization)
 	`version-catalog`
 	idea
 }

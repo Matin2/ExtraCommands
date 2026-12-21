@@ -22,7 +22,6 @@ craftengine-bukkit = { module = "net.momirealms:craft-engine-bukkit", version.re
 [plugins]
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-lombok = { id = "org.jetbrains.kotlin.plugin.lombok", version.ref = "kotlin" }
-kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 
 [bundles]
 craftengine = ["craftengine-core", "craftengine-bukkit"]
