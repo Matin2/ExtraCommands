@@ -2,7 +2,7 @@
 
 package com.github.matin2.extracommands.commands
 
-import com.github.matin2.extracommands.utils.listArgument
+import com.github.matin2.extracommands.utils.list
 import com.github.matin2.mcore.services.command.context.CommandRoot
 import com.github.matin2.mcore.services.command.nested.argument.invoke
 import com.mojang.brigadier.arguments.IntegerArgumentType
@@ -19,7 +19,7 @@ fun CommandRoot.modifyCommand() = ["modifyitem", "modify"] {
 		val type = literalsArgument<Modification.Type>("type")
 		val modification = literalsArgument<Modification>("modification")
 		val amount = argument("amount", IntegerArgumentType.integer(1))
-		val slots = argument("slots", listArgument(buildList {
+		val slots = argument("slots", ArgumentTypes.list(buildList {
 			addAll(-40..-35)
 			addAll(0..40)
 		}, ::mapSlot))
