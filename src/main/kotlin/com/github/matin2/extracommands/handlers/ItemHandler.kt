@@ -16,7 +16,7 @@ import org.koin.core.component.inject
 
 abstract class ItemHandler(val namespace: String) {
 	
-	abstract fun ids(): List<NamespacedKey>
+	abstract fun ids(): List<Key>
 	
 	abstract fun getItem(id: String, amount: Int): ItemStack
 	
@@ -38,7 +38,8 @@ abstract class ItemHandler(val namespace: String) {
 		
 		private val itemRegistry = RegistryAccess.registryAccess().getRegistry(RegistryKey.ITEM)
 		
-		override fun ids(): List<NamespacedKey> = itemRegistry.keyStream().toList()
+		override fun ids(): List<NamespacedKey> =
+			itemRegistry.keyStream().filter { it.namespace() == namespace }.toList()
 		
 		override fun getItem(id: String, amount: Int) =
 			itemRegistry[Key.key(id)]?.createItemStack(amount) ?: ItemStack.empty()

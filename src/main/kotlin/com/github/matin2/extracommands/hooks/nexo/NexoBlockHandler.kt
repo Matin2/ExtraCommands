@@ -8,15 +8,15 @@ import com.nexomc.nexo.mechanics.custom_block.noteblock.directional.DirectionalB
 import com.nexomc.nexo.mechanics.custom_block.noteblock.directional.DirectionalDropper
 import com.nexomc.nexo.mechanics.custom_block.noteblock.directional.DirectionalFurnace
 import com.nexomc.nexo.mechanics.custom_block.noteblock.directional.DirectionalLog
+import net.kyori.adventure.key.Key
 import org.bukkit.Location
-import org.bukkit.NamespacedKey
 import org.bukkit.block.Block
 import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.contract
 
 class NexoBlockHandler : BlockHandler("nexo") {
 	
-	override fun ids() = NexoBlocks.blockIDs().map { NamespacedKey(namespace, it.lowercase()) }
+	override fun ids() = NexoBlocks.blockIDs().map { Key.key(namespace, it.lowercase()) }
 	
 	override fun direction(block: Block): Direction? {
 		if (!NexoBlocks.isNexoNoteBlock(block)) return null

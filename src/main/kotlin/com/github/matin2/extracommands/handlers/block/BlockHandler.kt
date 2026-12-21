@@ -16,7 +16,7 @@ import org.koin.core.component.inject
 
 abstract class BlockHandler(val namespace: String) {
 	
-	abstract fun ids(): List<NamespacedKey>
+	abstract fun ids(): List<Key>
 	
 	abstract fun direction(block: Block): Direction?
 	
@@ -35,12 +35,13 @@ abstract class BlockHandler(val namespace: String) {
 		private val blockRegistry = RegistryAccess.registryAccess()
 			.getRegistry(RegistryKey.BLOCK)
 		
-		override fun ids(): List<NamespacedKey> = blockRegistry.keyStream().toList()
+		override fun ids(): List<NamespacedKey> =
+			blockRegistry.keyStream().filter { it.namespace() == namespace }.toList()
 		
 		override fun direction(block: Block) = when (val data = block.blockData) {
 			is Directional -> Facing.of(data.facing)
 			is Orientable -> Axial.of(data.axis)
-			else -> null
+			else          -> null
 		}
 		
 		override fun placeBlock(id: String, location: Location) {
