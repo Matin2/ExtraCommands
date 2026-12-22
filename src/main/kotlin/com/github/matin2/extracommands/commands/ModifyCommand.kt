@@ -68,10 +68,11 @@ private enum class Modification {
 		val maxDamage = item.getData(DataComponentTypes.MAX_DAMAGE) ?: return
 		val damage = when (this) {
 			SET -> maxDamage - amount
-			ADD -> currentDamage + amount
-			TAKE -> currentDamage - amount
-		}.coerceIn(0, maxDamage)
-		item.setData(DataComponentTypes.DAMAGE, damage)
+			ADD  -> currentDamage - amount
+			TAKE -> currentDamage + amount
+		}.coerceIn(0, maxDamage + 1)
+		if (damage > maxDamage) item.amount = 0
+		else item.setData(DataComponentTypes.DAMAGE, damage)
 	}
 	
 	enum class Type { AMOUNT, DURABILITY }
