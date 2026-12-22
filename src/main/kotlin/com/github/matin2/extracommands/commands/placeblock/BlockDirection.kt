@@ -7,11 +7,12 @@ import org.bukkit.block.data.Directional
 import org.bukkit.block.data.Orientable
 
 val Block.direction
-	get() = blockOwners.firstNotNullOfOrNull { it.direction(this) } ?: when (val data = blockData) {
-		is Directional -> BlockDirection.Facing.of(data.facing)
-		is Orientable  -> BlockDirection.Axial.of(data.axis)
-		else           -> null
-	}
+	get() = blockOwners.filter { it.available }.firstNotNullOfOrNull { it.direction(this) }
+		?: when (val data = blockData) {
+			is Directional -> BlockDirection.Facing.of(data.facing)
+			is Orientable  -> BlockDirection.Axial.of(data.axis)
+			else           -> null
+		}
 
 sealed interface BlockDirection {
 	
