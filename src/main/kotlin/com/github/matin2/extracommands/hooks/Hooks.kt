@@ -13,10 +13,10 @@ import net.kyori.adventure.text.logger.slf4j.ComponentLogger
 import org.koin.dsl.module
 
 val hooksModule = module {
-	hook { Nexo(get()) }
-	hook { Mythic(get()) }
-	hook { CraftEngine(get()) }
-	hook { ExecutableItems(get()) }
+	hook { Nexo() }
+	hook { Mythic() }
+	hook { CraftEngine() }
+	hook { ExecutableItems() }
 }
 
 object PacketEvents : Hook("packetevents")
