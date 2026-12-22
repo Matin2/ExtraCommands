@@ -1,24 +1,27 @@
 package com.github.matin2.extracommands
 
 import com.github.matin2.extracommands.handlers.CommandHandler
+import com.github.matin2.extracommands.hooks.CraftEngine
+import com.github.matin2.extracommands.hooks.Mythic
 import com.github.matin2.extracommands.hooks.PacketEvents
-import com.github.matin2.extracommands.hooks.hooksModule
+import com.github.matin2.extracommands.hooks.nexo.Nexo
+import com.github.matin2.extracommands.hooks.ssomar.ExecutableItems
 import com.github.matin2.mcore.services.plugin.KotlinPlugin
-import org.koin.dsl.koinConfiguration
-import org.koin.dsl.module
 
 class ExtraCommands : KotlinPlugin() {
 	
-	override fun onKoinStartup() = koinConfiguration {
-		modules(module {
-			includes(hooksModule)
-		})
-	}
-	
 	private lateinit var commandHandler: CommandHandler
 	
-	override fun onEnabled() {
+	private fun enableHooks() {
 		PacketEvents hookTo this
+		CraftEngine hookTo this
+		Mythic hookTo this
+		ExecutableItems hookTo this
+		Nexo hookTo this
+	}
+	
+	override fun onEnabled() {
+		enableHooks()
 		commandHandler = CommandHandler(this)
 		commandHandler.register()
 		componentLogger.info("Plugin enabled.")
