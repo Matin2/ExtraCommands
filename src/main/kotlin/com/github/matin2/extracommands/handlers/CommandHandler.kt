@@ -1,9 +1,9 @@
 package com.github.matin2.extracommands.handlers
 
 import com.github.matin2.extracommands.ExtraCommands
-import com.github.matin2.extracommands.commands.blockCommand
 import com.github.matin2.extracommands.commands.dropitem.dropCommand
 import com.github.matin2.extracommands.commands.modifyCommand
+import com.github.matin2.extracommands.commands.placeblock.blockCommand
 import com.github.matin2.extracommands.commands.totemCommand
 import com.github.matin2.mcore.services.command.command
 
