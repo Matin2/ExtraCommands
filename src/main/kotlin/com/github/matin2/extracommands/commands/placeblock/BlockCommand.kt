@@ -1,9 +1,8 @@
 package com.github.matin2.extracommands.commands.placeblock
 
 import com.github.matin2.extracommands.hooks.nexo.Nexo
+import com.github.matin2.mcore.services.command.argument.word
 import com.github.matin2.mcore.services.command.context.CommandRoot
-import com.github.matin2.mcore.services.command.nested.argument.invoke
-import com.mojang.brigadier.arguments.StringArgumentType
 import io.papermc.paper.command.brigadier.argument.ArgumentTypes
 import io.papermc.paper.registry.RegistryAccess
 import io.papermc.paper.registry.RegistryKey
@@ -21,7 +20,7 @@ fun CommandRoot.blockCommand() = ["changeblock", "block"] {
 		literal(it.namespace) {
 			requires { it.available }
 			nested {
-				val id = argument("id", StringArgumentType.word()).suggests { suggestAll(it.blockIds) }
+				val id = argument("id", ArgumentTypes.word()).suggests { suggestAll(it.blockIds) }
 				val location = argument("location", ArgumentTypes.blockPosition())
 				val world = argument("world", ArgumentTypes.world())
 				executes {

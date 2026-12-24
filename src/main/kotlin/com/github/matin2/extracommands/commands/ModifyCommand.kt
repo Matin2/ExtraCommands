@@ -3,9 +3,8 @@
 package com.github.matin2.extracommands.commands
 
 import com.github.matin2.extracommands.utils.list
+import com.github.matin2.mcore.services.command.argument.int
 import com.github.matin2.mcore.services.command.context.CommandRoot
-import com.github.matin2.mcore.services.command.nested.argument.invoke
-import com.mojang.brigadier.arguments.IntegerArgumentType
 import io.papermc.paper.command.brigadier.argument.ArgumentTypes
 import io.papermc.paper.datacomponent.DataComponentTypes
 import org.bukkit.entity.Player
@@ -18,7 +17,7 @@ fun CommandRoot.modifyCommand() = ["modifyitem", "modify"] {
 		val players = argument("players", ArgumentTypes.players())
 		val type = literalsArgument<Modification.Type>("type")
 		val modification = literalsArgument<Modification>("modification")
-		val amount = argument("amount", IntegerArgumentType.integer(1))
+		val amount = argument("amount", ArgumentTypes.int(1))
 		val slots = argument("slots", ArgumentTypes.list(buildList {
 			addAll(-40..-35)
 			addAll(0..40)

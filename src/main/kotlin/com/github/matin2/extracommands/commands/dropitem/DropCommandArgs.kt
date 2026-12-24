@@ -1,11 +1,10 @@
 package com.github.matin2.extracommands.commands.dropitem
 
+import com.github.matin2.mcore.services.command.argument.int
 import com.github.matin2.mcore.services.command.execution.CommandExecution
 import com.github.matin2.mcore.services.command.nested.CommandNest
-import com.github.matin2.mcore.services.command.nested.argument.NestedArgument
-import com.github.matin2.mcore.services.command.nested.argument.OptionalLiteralsArgument
-import com.github.matin2.mcore.services.command.nested.argument.invoke
-import com.mojang.brigadier.arguments.IntegerArgumentType
+import com.github.matin2.mcore.services.command.nested.NestedArgument
+import com.github.matin2.mcore.services.command.nested.OptionalLiteralsArgument
 import io.papermc.paper.command.brigadier.argument.ArgumentTypes
 import io.papermc.paper.command.brigadier.argument.resolvers.FinePositionResolver
 import org.bukkit.Location
@@ -20,7 +19,7 @@ data class DropCommandArgs(
 	
 	@Suppress("UnstableApiUsage")
 	context(execution: CommandExecution)
-	fun location(): Location {
+	fun location(): Location = with(execution) {
 		var location = position().toLocation(world())
 		relative()?.takeUnless { it == SELF }?.let { location = location.block.getRelative(it.blockFace).location }
 		return location
@@ -30,7 +29,7 @@ data class DropCommandArgs(
 		
 		context(nest: CommandNest)
 		operator fun invoke() = DropCommandArgs(
-			amount = nest.argument("amount", IntegerArgumentType.integer(1)),
+			amount = nest.argument("amount", ArgumentTypes.int(1)),
 			position = nest.argument("position", ArgumentTypes.finePosition(true)),
 			world = nest.argument("world", ArgumentTypes.world()),
 			relative = nest.optionalLiteralsArgument<RelativeFace>("relative")

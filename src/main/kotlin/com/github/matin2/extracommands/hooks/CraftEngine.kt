@@ -3,7 +3,6 @@ package com.github.matin2.extracommands.hooks
 import com.github.matin2.extracommands.commands.dropitem.DropCommandArgs
 import com.github.matin2.extracommands.commands.dropitem.ItemOwner
 import com.github.matin2.mcore.services.command.nested.CommandNest
-import com.github.matin2.mcore.services.command.nested.argument.invoke
 import com.github.matin2.mcore.services.plugin.Hook
 import com.github.matin2.mcore.utils.eventflow.sharedEventFlow
 import io.papermc.paper.command.brigadier.argument.ArgumentTypes

@@ -8,7 +8,6 @@ import com.github.matin2.extracommands.hooks.logHookDisabled
 import com.github.matin2.extracommands.hooks.logHookEnabled
 import com.github.matin2.extracommands.hooks.logHookNotFound
 import com.github.matin2.mcore.services.command.nested.CommandNest
-import com.github.matin2.mcore.services.command.nested.argument.invoke
 import com.github.matin2.mcore.services.plugin.Hook
 import com.mojang.brigadier.arguments.StringArgumentType
 import com.nexomc.nexo.api.NexoBlocks
